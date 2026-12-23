@@ -1,8 +1,6 @@
 import Image from "next/image";
 import type { Item } from "@/lib/types";
 
-// A small reusable piece of UI: one clothing item.
-// We pass the item in as a "prop", like a function argument.
 export default function ItemCard({ item }: { item: Item }) {
   return (
     <div className="rounded-2xl bg-white shadow-sm ring-1 ring-stone-200 overflow-hidden">

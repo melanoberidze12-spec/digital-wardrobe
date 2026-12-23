@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Tell Tailwind to use the Geist font (loaded in layout.tsx) as the default font. */
+
 @theme inline {
   --font-sans: var(--font-geist-sans);
 }
