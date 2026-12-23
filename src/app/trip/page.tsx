@@ -1,6 +1,3 @@
-// A plain HTML form. When you press the button, the browser goes to
-// /plan?city=Malta&from=2026-12-30&to=2027-01-08&kg=7&plans=...
-// The plan page then reads those values from the URL. No JavaScript needed here.
 export default function TripPage() {
   const input = "mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2";
   return (
@@ -29,8 +26,12 @@ export default function TripPage() {
           What will you do there?
           <input name="plans" placeholder="sightseeing, dinners, New Year's Eve" className={input} />
         </label>
+        <label className="flex items-center gap-2">
+          <input name="headscarf" type="checkbox" value="1" className="h-4 w-4 accent-stone-900" />
+          Include a headscarf in every outfit
+        </label>
         <button className="rounded-xl bg-stone-900 px-5 py-2.5 font-medium text-white hover:bg-stone-700">
-          Check weather
+            Plan my outfits
         </button>
       </form>
     </section>
