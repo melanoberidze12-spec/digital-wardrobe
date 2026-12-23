@@ -4,7 +4,10 @@ const nextConfig: NextConfig = {
   /* config options here */
     agentRules: false,            
   experimental: {
-    agentUpgrade: false,        
+    agentUpgrade: false, 
+    serverActions: {
+      bodySizeLimit: "10mb",
+    }     
   },
   turbopack: {
     rules: {

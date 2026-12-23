@@ -1,10 +1,8 @@
 import Link from "next/link";
 import { findPlace, getTripWeather, type Place } from "@/lib/weather";
-import { wardrobe } from "@/lib/wardrobe";
+import { getItems } from "@/lib/items";
 import type { DayWeather } from "@/lib/types";
 
-// This is a SERVER component: it runs on the server, so it can fetch data
-// before the page is sent to the browser. searchParams = the values from the URL.
 export default async function PlanPage({ searchParams }: PageProps<"/plan">) {
   const q = await searchParams;
   const city = String(q.city ?? "");
@@ -23,6 +21,7 @@ export default async function PlanPage({ searchParams }: PageProps<"/plan">) {
   const coldest = Math.min(...days.map((d) => d.min));
   const warmest = Math.max(...days.map((d) => d.max));
   const rainyDays = days.filter((d) => d.rainChance >= 50).length;
+  const wardrobe = await getItems();
   const wardrobeKg = wardrobe.reduce((sum, item) => sum + item.weightKg, 0);
 
   return (
@@ -62,8 +61,6 @@ export default async function PlanPage({ searchParams }: PageProps<"/plan">) {
   );
 }
 
-// Gets the place and its weather. Returns either the data or an error message.
-// try/catch: if the internet or the weather service fails, we get a message instead of a crash.
 type TripData = { place: Place; days: DayWeather[] } | { error: string };
 
 async function loadTrip(city: string, from: string, to: string): Promise<TripData> {

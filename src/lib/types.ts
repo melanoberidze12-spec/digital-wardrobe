@@ -1,18 +1,20 @@
-// The shape of our data. Every other file imports these types,
-// so TypeScript can warn us if we use an item or a trip the wrong way.
 
-export type Category = "top" | "bottom" | "outerwear" | "dress" | "scarf" | "shoes" | "accessory";
-export type Formality = "casual" | "smart" | "dressy";
+
+export const CATEGORIES = ["top", "bottom", "outerwear", "dress", "scarf", "shoes", "accessory"] as const;
+export const FORMALITIES = ["casual", "smart", "dressy"] as const;
+
+export type Category = (typeof CATEGORIES)[number];
+export type Formality = (typeof FORMALITIES)[number];
 
 export type Item = {
   id: string;
   name: string;
   category: Category;
   color: string;
-  warmth: 1 | 2 | 3;     // 1 = light, 2 = medium, 3 = warm
+  warmth: 1 | 2 | 3;     
   formality: Formality;
-  weightKg: number;      // rough weight, used for the luggage limit
-  image: string;         // path inside /public, e.g. "/wardrobe/skirt.jpg"
+  weightKg: number;      
+  imageUrl: string;      
 };
 
 export type DayWeather = {
@@ -20,5 +22,5 @@ export type DayWeather = {
   min: number;           // °C
   max: number;           // °C
   rainChance: number;    // %
-  estimated: boolean;    // true = too far ahead, so we use last year's weather
+  estimated: boolean;    // true = too far ahead, so i use last year's weather
 };
