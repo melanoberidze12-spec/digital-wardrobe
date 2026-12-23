@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { CATEGORIES, FORMALITIES } from "@/lib/types";
+import { describeClothing, type ItemGuess } from "@/lib/gemini";
 
 const MAX_BYTES = 8 * 1024 * 1024; // 8 MB
 const IMAGE_TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
@@ -51,6 +52,26 @@ export async function addItem(_prev: FormState, formData: FormData): Promise<For
 
   revalidatePath("/wardrobe"); 
   redirect("/wardrobe");
+}
+
+export async function describePhoto(formData: FormData): Promise<ItemGuess | { error: string }> {
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) return { error: "Please log in again." }; // only logged-in users may use your AI quota
+
+  const photo = formData.get("photo");
+  if (!(photo instanceof File) || photo.size === 0 || photo.size > MAX_BYTES || !IMAGE_TYPES[photo.type]) {
+    return { error: "Use a JPG, PNG or WebP photo under 8 MB." };
+  }
+
+  try {
+    // Gemini wants the image as base64 text.
+    const data = Buffer.from(await photo.arrayBuffer()).toString("base64");
+    return await describeClothing({ data, mimeType: photo.type });
+  } catch (err) {
+    console.error("Gemini failed:", err); // shows the real reason in the terminal (never to the user)
+    return { error: "The AI couldn't read this photo. Fill it in yourself, or try again." };
+  }
 }
 
 export async function deleteItem(formData: FormData) {
