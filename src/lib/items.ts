@@ -14,6 +14,9 @@ type ItemRow = {
 
 export async function getItems(): Promise<Item[]> {
   const supabase = await createClient();
+    // Not logged in → no wardrobe. Don't even ask the database (it would refuse).
+  const { data: auth } = await supabase.auth.getClaims();
+  if (!auth?.claims) return [];
   const { data: rows, error } = await supabase
     .from("items")
     .select("id, name, category, color, warmth, formality, weight_kg, image_path")
