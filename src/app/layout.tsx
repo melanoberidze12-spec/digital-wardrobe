@@ -4,11 +4,14 @@ import { Geist } from "next/font/google";
 import "./globals.css";
 import { createClient } from "@/lib/supabase/server";
 
+
+
 const geist = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "Digital Wardrobe",
   description: "Plan trip outfits from the clothes you already own.",
+  appleWebApp: { title: "Wardrobe", statusBarStyle: "default" }, // iPhone home-screen settings
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
