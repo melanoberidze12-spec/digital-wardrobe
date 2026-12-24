@@ -46,6 +46,8 @@ export default function SwipeStrip({
   const scroller = useRef<HTMLDivElement>(null);
   const settleTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const positioned = useRef(false);
+  // Whether the user moved the row. Layout changes can scroll it too, and must not change the outfit.
+  const swiped = useRef(false);
 
   // The blank card comes first, so "nothing chosen" is an ordinary position in the row.
   const cards: (Item | null)[] = allowBlank ? [null, ...items] : items;
@@ -58,6 +60,7 @@ export default function SwipeStrip({
     const el = scroller.current;
     if (!el) return;
     if (centredIndex(el) !== selectedIndex) {
+      swiped.current = false;
       el.scrollTo({
         left: selectedIndex * cardWidth(el),
         behavior: positioned.current ? "auto" : "instant",
@@ -76,6 +79,7 @@ export default function SwipeStrip({
       if (el.clientWidth === width) return;
       width = el.clientWidth;
       clearTimeout(settleTimer.current);
+      settleTimer.current = undefined;
       el.scrollTo({ left: selectedIndex * cardWidth(el), behavior: "instant" });
     });
     observer.observe(el);
@@ -84,15 +88,38 @@ export default function SwipeStrip({
 
   useEffect(() => () => clearTimeout(settleTimer.current), []);
 
+  function selectCentred() {
+    clearTimeout(settleTimer.current);
+    settleTimer.current = undefined;
+    const el = scroller.current;
+    if (!el) return;
+    const index = Math.min(centredIndex(el), cards.length - 1);
+    if (index !== selectedIndex) {
+      if (swiped.current) onSelect(cards[index]?.id ?? null);
+      else el.scrollTo({ left: selectedIndex * cardWidth(el), behavior: "instant" });
+    }
+    swiped.current = false;
+  }
+
+  function markSwiped() {
+    swiped.current = true;
+  }
+
   function handleScroll() {
     clearTimeout(settleTimer.current);
-    settleTimer.current = setTimeout(() => {
-      const el = scroller.current;
-      if (!el) return;
-      const index = Math.min(centredIndex(el), cards.length - 1);
-      if (index !== selectedIndex) onSelect(cards[index]?.id ?? null);
-    }, SETTLE_MS);
+    settleTimer.current = setTimeout(selectCentred, SETTLE_MS);
   }
+
+  // Tapping "Save" right after a swipe would otherwise save the outfit without the new piece.
+  // A pointer press comes before its click, so the selection is up to date when the click arrives.
+  useEffect(() => {
+    function handlePress(e: PointerEvent) {
+      const onThisRow = scroller.current?.contains(e.target as Node);
+      if (settleTimer.current !== undefined && swiped.current && !onThisRow) selectCentred();
+    }
+    window.addEventListener("pointerdown", handlePress, true);
+    return () => window.removeEventListener("pointerdown", handlePress, true);
+  });
 
   function step(delta: -1 | 1) {
     const next = selectedIndex + delta;
@@ -114,6 +141,10 @@ export default function SwipeStrip({
         aria-label={`${label}: ${selectedName}`}
         tabIndex={0}
         onScroll={handleScroll}
+        onWheel={markSwiped}
+        onTouchMove={markSwiped}
+        // Lifting the finger after a pause starts the final snap, which belongs to the swipe.
+        onTouchEnd={markSwiped}
         onKeyDown={handleKeyDown}
         className="flex h-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain px-[28%] [scrollbar-width:none] [mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)] motion-safe:scroll-smooth sm:px-[37%]"
       >

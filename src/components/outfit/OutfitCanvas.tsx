@@ -54,6 +54,9 @@ export default function OutfitCanvas({ items, pieceIds, onChange, fixedId }: Out
     setBase(next);
   }
 
+  // An empty row has no piece and must never count as fixed: it needs its blank card.
+  const isFixed = (piece: Item | null) => piece !== null && piece.id === fixedId;
+
   const [trayCategory, setTrayCategory] = useState<Category | null>(null);
   const trayRow = OUTFIT_ROWS.find((row) => row.category === trayCategory);
 
@@ -124,14 +127,14 @@ export default function OutfitCanvas({ items, pieceIds, onChange, fixedId }: Out
               rowClass={rowClass}
               alignClass={alignClass}
               items={
-                piece && piece.id === fixedId
+                piece && isFixed(piece)
                   ? [piece]
                   : owned.filter((item) => item.id === piece?.id || !pieceIds.includes(item.id))
               }
               selectedId={piece?.id ?? null}
               onSelect={(nextId) => select(piece?.id ?? null, nextId)}
-              allowBlank={expected && slots.length === 1 && piece?.id !== fixedId}
-              removable={piece?.id !== fixedId}
+              allowBlank={expected && slots.length === 1 && !isFixed(piece)}
+              removable={!isFixed(piece)}
               onBrowse={() => setTrayCategory(category)}
             />
           ));
