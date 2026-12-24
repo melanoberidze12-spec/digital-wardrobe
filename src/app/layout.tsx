@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Geist } from "next/font/google";
 import "./globals.css";
+import { APP_NAME } from "@/lib/brand";
 import { createClient } from "@/lib/supabase/server";
 
 
@@ -9,7 +10,7 @@ import { createClient } from "@/lib/supabase/server";
 const geist = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: { default: "Digital Wardrobe", template: "%s · Digital Wardrobe" },
+  title: { default: APP_NAME, template: `%s · ${APP_NAME}` },
   description: "Plan trip outfits from the clothes you already own.",
   appleWebApp: { title: "Wardrobe", statusBarStyle: "default" }, // iPhone home-screen settings
 };
@@ -26,7 +27,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <header className="border-b border-stone-200 bg-white">
           {/* On phones the page links wrap onto a second line below the name and the login button. */}
           <nav className="mx-auto flex max-w-4xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
-            <Link href="/" className="font-semibold">Digital Wardrobe</Link>
+            <Link href="/" className="font-semibold">{APP_NAME}</Link>
             <div className="order-last flex w-full justify-between sm:order-none sm:justify-start sm:gap-6 sm:w-auto">
               <Link href="/wardrobe" className="text-stone-600 hover:text-stone-900">Wardrobe</Link>
               <Link href="/outfits" className="text-stone-600 hover:text-stone-900">Outfits</Link>

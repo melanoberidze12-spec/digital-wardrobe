@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { formatRange } from "@/lib/dates";
 import { getItems } from "@/lib/items";
 import { UUID_PATTERN } from "@/lib/outfit";
+import { getFirstName } from "@/lib/profile";
 import { getTrip } from "@/lib/trips";
 import DeleteTripButton from "./DeleteTripButton";
 import TripBoard from "./TripBoard";
@@ -19,7 +20,7 @@ export async function generateMetadata({ params }: PageProps<"/trips/[id]">): Pr
 
 export default async function TripPage({ params }: PageProps<"/trips/[id]">) {
   const { id } = await params;
-  const [trip, items] = await Promise.all([loadTrip(id), getItems()]);
+  const [trip, items, firstName] = await Promise.all([loadTrip(id), getItems(), getFirstName()]);
   if (!trip) notFound();
 
   return (
@@ -34,7 +35,7 @@ export default async function TripPage({ params }: PageProps<"/trips/[id]">) {
         </div>
         <DeleteTripButton tripId={trip.id} />
       </div>
-      <TripBoard trip={trip} items={items} />
+      <TripBoard trip={trip} items={items} firstName={firstName} />
     </section>
   );
 }

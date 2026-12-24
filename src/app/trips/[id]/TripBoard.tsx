@@ -8,11 +8,18 @@ import type { Trip } from "@/lib/trips";
 import type { Item } from "@/lib/types";
 import DayPlan from "./DayPlan";
 
+type TripBoardProps = {
+  trip: Trip;
+  items: Item[];
+  /** Suggested name for shared pictures. */
+  firstName: string;
+};
+
 /**
  * All days of a trip with a shared packing list. The outfits of every day are held here, including
  * unsaved changes, so the total weight reacts to each swap and not only to confirmed outfits.
  */
-export default function TripBoard({ trip, items: loadedItems }: { trip: Trip; items: Item[] }) {
+export default function TripBoard({ trip, items: loadedItems, firstName }: TripBoardProps) {
   // Confirming a day refreshes the page data, and with it every signed photo link. Keeping the
   // first set prevents all photos from being downloaded again.
   const [items] = useState(loadedItems);
@@ -49,6 +56,7 @@ export default function TripBoard({ trip, items: loadedItems }: { trip: Trip; it
           items={items}
           pieces={piecesOf(day.id)}
           pieceIds={outfits[day.id] ?? []}
+          firstName={firstName}
           onChange={(update) => setOutfits((all) => ({ ...all, [day.id]: update(all[day.id] ?? []) }))}
         />
       ))}

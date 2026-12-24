@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import FlatLay from "@/components/outfit/FlatLay";
 import OutfitCanvas from "@/components/outfit/OutfitCanvas";
+import ShareOutfit from "@/components/outfit/ShareOutfit";
 import { formatDay } from "@/lib/dates";
 import { packFor } from "@/lib/packing";
 import type { TripDay } from "@/lib/trips";
@@ -18,6 +19,8 @@ type DayPlanProps = {
   /** The current outfit, including unsaved changes. */
   pieces: Item[];
   pieceIds: string[];
+  /** Suggested name for shared pictures. */
+  firstName: string;
   onChange: (update: (pieceIds: string[]) => string[]) => void;
 };
 
@@ -25,7 +28,7 @@ type DayPlanProps = {
  * One day of a trip. A suggested outfit is open for swiping until it's confirmed. After that
  * only the outfit itself is shown, until the user chooses to edit it.
  */
-export default function DayPlan({ tripId, day, items, pieces, pieceIds, onChange }: DayPlanProps) {
+export default function DayPlan({ tripId, day, items, pieces, pieceIds, firstName, onChange }: DayPlanProps) {
   const [editing, setEditing] = useState(!day.confirmed);
   const [activity, setActivity] = useState(day.activity);
   const [error, setError] = useState<string | null>(null);
@@ -99,9 +102,12 @@ export default function DayPlan({ tripId, day, items, pieces, pieceIds, onChange
               )}
             </>
           ) : (
-            <button type="button" onClick={() => setEditing(true)} className="rounded-xl px-6 py-2.5 ring-1 ring-stone-300 hover:bg-white">
-              Edit
-            </button>
+            <>
+              <button type="button" onClick={() => setEditing(true)} className="rounded-xl px-6 py-2.5 ring-1 ring-stone-300 hover:bg-white">
+                Edit
+              </button>
+              <ShareOutfit pieces={pieces} firstName={firstName} className="rounded-xl px-6 py-2.5 ring-1 ring-stone-300 hover:bg-white" />
+            </>
           )}
         </div>
       </footer>
