@@ -45,6 +45,15 @@ export function addPiece(pieceIds: readonly string[], item: Item, itemsById: Ite
   return [...kept, item.id];
 }
 
+/** Returns the items that can be worn together with a piece: nothing that would take its place. */
+export function wearableWith(piece: Item, items: readonly Item[]): Item[] {
+  const conflicts = CONFLICTS[piece.category] ?? [];
+  return items.filter(
+    ({ category }) =>
+      !conflicts.includes(category) && (category !== piece.category || slotCapacity(category) > 1),
+  );
+}
+
 /** Replaces one piece in place, so the order of the outfit stays stable while swiping. */
 export function swapPiece(pieceIds: readonly string[], currentId: string, nextId: string): string[] {
   if (pieceIds.includes(nextId)) return [...pieceIds];

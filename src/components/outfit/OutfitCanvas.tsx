@@ -27,10 +27,12 @@ type OutfitCanvasProps = {
    * same render and a plain value from the second would undo the first.
    */
   onChange: (update: (pieceIds: string[]) => string[]) => void;
+  /** A piece that stays in the outfit: it can't be swiped away or removed. */
+  fixedId?: string;
 };
 
 /** Editable flat-lay of one outfit. The parent owns the outfit; this component only proposes changes. */
-export default function OutfitCanvas({ items, pieceIds, onChange }: OutfitCanvasProps) {
+export default function OutfitCanvas({ items, pieceIds, onChange, fixedId }: OutfitCanvasProps) {
   const itemsById = useMemo(() => new Map(items.map((item) => [item.id, item])), [items]);
   const owns = (categories: readonly Category[]) => items.some((item) => categories.includes(item.category));
   const ownsShoes = owns(["shoes"]);
@@ -121,10 +123,15 @@ export default function OutfitCanvas({ items, pieceIds, onChange }: OutfitCanvas
               label={label}
               rowClass={rowClass}
               alignClass={alignClass}
-              items={owned.filter((item) => item.id === piece?.id || !pieceIds.includes(item.id))}
+              items={
+                piece && piece.id === fixedId
+                  ? [piece]
+                  : owned.filter((item) => item.id === piece?.id || !pieceIds.includes(item.id))
+              }
               selectedId={piece?.id ?? null}
               onSelect={(nextId) => select(piece?.id ?? null, nextId)}
-              allowBlank={expected && slots.length === 1}
+              allowBlank={expected && slots.length === 1 && piece?.id !== fixedId}
+              removable={piece?.id !== fixedId}
               onBrowse={() => setTrayCategory(category)}
             />
           ));

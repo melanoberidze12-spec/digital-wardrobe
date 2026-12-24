@@ -17,6 +17,8 @@ type SwipeStripProps = {
   onSelect: (id: string | null) => void;
   /** Whether the row starts with a blank card. Optional rows have none: they disappear when removed. */
   allowBlank: boolean;
+  /** Whether the piece has a × button. */
+  removable?: boolean;
   /** Opens a picker for this row; reached by tapping the blank card. */
   onBrowse: () => void;
   /** Tailwind classes for the row's height and overlap. */
@@ -36,6 +38,7 @@ export default function SwipeStrip({
   selectedId,
   onSelect,
   allowBlank,
+  removable = true,
   onBrowse,
   rowClass,
   alignClass,
@@ -151,7 +154,7 @@ export default function SwipeStrip({
         ))}
       </div>
 
-      {selectedId && (
+      {selectedId && removable && (
         // Sits at the corner of the centred card, whose edges follow from the row's side padding.
         <button
           type="button"

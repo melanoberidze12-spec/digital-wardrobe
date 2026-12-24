@@ -4,8 +4,8 @@ import Link from "next/link";
 import { getFinds } from "@/lib/finds";
 import { getItems } from "@/lib/items";
 import { buyFind, deleteFind } from "./actions";
+import FindResult from "./FindResult";
 import ShopCheck from "./ShopCheck";
-import Verdict from "./Verdict";
 
 export const metadata: Metadata = { title: "Shop" };
 
@@ -23,7 +23,7 @@ export default async function ShopPage() {
       ) : (
         <>
           <p className="mt-1 text-stone-500">
-            Photograph one piece in the shop and see if it goes with your clothes. It isn&apos;t added to your wardrobe.
+            Photograph one piece in the shop and try it with your clothes. It isn&apos;t added to your wardrobe.
           </p>
           <ShopCheck wardrobe={items} />
         </>
@@ -43,11 +43,11 @@ export default async function ShopPage() {
                     </span>
                     <span>
                       <span className="block font-medium">{item.name}</span>
-                      <span className="text-sm text-stone-500 underline underline-offset-4">See the answer</span>
+                      <span className="text-sm text-stone-500 underline underline-offset-4">Look again or try it on</span>
                     </span>
                   </summary>
                   <div className="mt-4">
-                    <Verdict find={item} outfits={outfits} reason={reason} wardrobe={items} />
+                    <FindResult find={item} outfits={outfits} reason={reason} wardrobe={items} />
                   </div>
                 </details>
                 <div className="mt-3 flex items-center gap-4 text-sm">

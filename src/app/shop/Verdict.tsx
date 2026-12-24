@@ -16,6 +16,11 @@ export default function Verdict({ find, outfits, reason, wardrobe }: VerdictProp
   const available = outfits.filter((outfit) => outfit.pieceIds.every((id) => itemsById.has(id)));
   const fits = available.length > 0;
 
+  // Kept without an answer, because the check failed at the time.
+  if (outfits.length === 0 && !reason) {
+    return <p className="rounded-2xl bg-stone-100 px-4 py-3 text-stone-600">This piece hasn&apos;t been checked.</p>;
+  }
+
   return (
     <div>
       <div className={`rounded-2xl px-4 py-3 ${fits ? "bg-emerald-50 text-emerald-900" : "bg-red-50 text-red-900"}`}>
