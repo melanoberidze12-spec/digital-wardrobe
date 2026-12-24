@@ -1,0 +1,80 @@
+"use client";
+
+import { startTransition, useActionState, useState } from "react";
+import { DATE_PATTERN, datesBetween, formatShortDay } from "@/lib/dates";
+import { MAX_TRIP_DAYS } from "@/lib/types";
+import { createTrip, type TripFormState } from "../actions";
+
+/** Trip details plus an optional plan for each day, which appears once the dates are chosen. */
+export default function TripForm() {
+  const [state, submit, pending] = useActionState<TripFormState, FormData>(createTrip, null);
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+  const days = DATE_PATTERN.test(from) && DATE_PATTERN.test(to) ? datesBetween(from, to, MAX_TRIP_DAYS) : [];
+
+  // Submitted by hand instead of through the form's action prop, because React clears the
+  // fields after an action, and an error message shouldn't cost the user everything they typed.
+  function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    startTransition(() => submit(formData));
+  }
+
+  const input = "mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2";
+  return (
+    <form onSubmit={handleSubmit} className="mt-6">
+      <fieldset disabled={pending} className="flex flex-col gap-4 disabled:opacity-60">
+        <label>
+          Where are you going?
+          <input name="city" required maxLength={100} placeholder="Malta" className={input} />
+        </label>
+        <div className="grid grid-cols-2 gap-3">
+          <label>
+            From
+            <input name="from" type="date" required value={from} onChange={(e) => setFrom(e.target.value)} className={input} />
+          </label>
+          <label>
+            To
+            <input name="to" type="date" required min={from} value={to} onChange={(e) => setTo(e.target.value)} className={input} />
+          </label>
+        </div>
+
+        {days.length > 0 && (
+          <div>
+            <p>What are your plans? <span className="text-stone-500">(optional)</span></p>
+            <div className="mt-2 flex flex-col gap-2">
+              {days.map((date) => (
+                <label key={date} className="flex items-center gap-3">
+                  <span className="w-24 shrink-0 text-sm text-stone-600">{formatShortDay(date)}</span>
+                  <input name={`plan:${date}`} maxLength={200} placeholder="sightseeing, dinner…" className={`${input} mt-0`} />
+                </label>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <label>
+          Anything for the whole trip? <span className="text-stone-500">(optional)</span>
+          <input name="plans" maxLength={200} placeholder="lots of walking, one elegant evening" className={input} />
+        </label>
+        <label>
+          Luggage limit (kg)
+          <input name="kg" type="number" min="1" max="40" step="0.5" required defaultValue="7" className={input} />
+        </label>
+        <label className="flex items-center gap-2">
+          <input name="headscarf" type="checkbox" value="1" className="h-4 w-4 accent-stone-900" />
+          Include a headscarf in every outfit
+        </label>
+      </fieldset>
+
+      {state?.error && <p role="alert" className="mt-4 text-red-700">{state.error}</p>}
+      <button
+        disabled={pending}
+        className="mt-5 w-full rounded-xl bg-stone-900 px-5 py-2.5 font-medium text-white hover:bg-stone-700 disabled:opacity-60"
+      >
+        {pending ? "Checking the weather and planning…" : "Plan my outfits"}
+      </button>
+      {pending && <p role="status" className="mt-2 text-center text-sm text-stone-500">This can take up to half a minute.</p>}
+    </form>
+  );
+}

@@ -1,5 +1,8 @@
+import type { Metadata } from "next";
 import GoogleButton from "./GoogleButton";
 
+
+export const metadata: Metadata = { title: "Log in" };
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const { next, error } = await searchParams;

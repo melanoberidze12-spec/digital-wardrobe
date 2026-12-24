@@ -7,6 +7,11 @@ export const NO_WARMTH: readonly string[] = ["bag", "accessory"];
 export const FORMALITIES = ["casual", "smart", "dressy"] as const;
 
 export type Category = (typeof CATEGORIES)[number];
+
+/** Display name of a category. The stored value stays "scarf", so existing rows remain valid. */
+export function categoryLabel(category: Category): string {
+  return category === "scarf" ? "hijab / scarf" : category;
+}
 export type Formality = (typeof FORMALITIES)[number];
 
 export type Item = {
@@ -27,3 +32,6 @@ export type DayWeather = {
   rainChance: number;    // %
   estimated: boolean;    // true = too far ahead, so i use last year's weather
 };
+
+/** Longest trip that can be planned: one outfit per day has to fit into a single model answer. */
+export const MAX_TRIP_DAYS = 21;

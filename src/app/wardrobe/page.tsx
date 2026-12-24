@@ -1,6 +1,9 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import ItemCard from "@/components/ItemCard";
 import { getItems } from "@/lib/items";
+
+export const metadata: Metadata = { title: "My wardrobe" };
 
 export default async function WardrobePage() {
   const items = await getItems();

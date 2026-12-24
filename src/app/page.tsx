@@ -9,7 +9,7 @@ export default function Home() {
         within your luggage limit.
       </p>
       <div className="flex gap-3">
-        <Link href="/trip" className="rounded-xl bg-stone-900 px-5 py-2.5 font-medium text-white hover:bg-stone-700">
+        <Link href="/trips/new" className="rounded-xl bg-stone-900 px-5 py-2.5 font-medium text-white hover:bg-stone-700">
           Plan a trip
         </Link>
         <Link href="/wardrobe" className="rounded-xl px-5 py-2.5 font-medium ring-1 ring-stone-300 hover:bg-white">

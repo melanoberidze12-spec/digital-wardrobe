@@ -1,0 +1,40 @@
+import { cache } from "react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { formatRange } from "@/lib/dates";
+import { getItems } from "@/lib/items";
+import { UUID_PATTERN } from "@/lib/outfit";
+import { getTrip } from "@/lib/trips";
+import DeleteTripButton from "./DeleteTripButton";
+import TripBoard from "./TripBoard";
+
+// The title and the page both need the trip; cache() makes them share one query per request.
+const loadTrip = cache(async (id: string) => (UUID_PATTERN.test(id) ? getTrip(id) : null));
+
+export async function generateMetadata({ params }: PageProps<"/trips/[id]">): Promise<Metadata> {
+  const trip = await loadTrip((await params).id);
+  return { title: trip ? `${trip.title} trip` : "Trip not found" };
+}
+
+export default async function TripPage({ params }: PageProps<"/trips/[id]">) {
+  const { id } = await params;
+  const [trip, items] = await Promise.all([loadTrip(id), getItems()]);
+  if (!trip) notFound();
+
+  return (
+    <section>
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <Link href="/trips" className="text-sm text-stone-500 hover:text-stone-800">← My trips</Link>
+          <h1 className="mt-2 text-2xl font-bold">{trip.title}</h1>
+          <p className="text-stone-500">
+            {[trip.country !== trip.title && trip.country, formatRange(trip.startDate, trip.endDate)].filter(Boolean).join(" · ")}
+          </p>
+        </div>
+        <DeleteTripButton tripId={trip.id} />
+      </div>
+      <TripBoard trip={trip} items={items} />
+    </section>
+  );
+}

@@ -9,7 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 const geist = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Digital Wardrobe",
+  title: { default: "Digital Wardrobe", template: "%s · Digital Wardrobe" },
   description: "Plan trip outfits from the clothes you already own.",
   appleWebApp: { title: "Wardrobe", statusBarStyle: "default" }, // iPhone home-screen settings
 };
@@ -24,10 +24,16 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${geist.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col bg-stone-50 text-stone-900">
         <header className="border-b border-stone-200 bg-white">
-          <nav className="mx-auto flex max-w-4xl items-center gap-6 px-4 py-3">
+          {/* On phones the page links wrap onto a second line below the name and the login button. */}
+          <nav className="mx-auto flex max-w-4xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
             <Link href="/" className="font-semibold">Digital Wardrobe</Link>
-            <Link href="/wardrobe" className="text-stone-600 hover:text-stone-900">Wardrobe</Link>
-            <Link href="/trip" className="text-stone-600 hover:text-stone-900">Plan a trip</Link>
+            <div className="order-last flex w-full justify-between sm:order-none sm:justify-start sm:gap-6 sm:w-auto">
+              <Link href="/wardrobe" className="text-stone-600 hover:text-stone-900">Wardrobe</Link>
+              <Link href="/outfits" className="text-stone-600 hover:text-stone-900">Outfits</Link>
+              <Link href="/outfits/new" className="text-stone-600 hover:text-stone-900">New outfit</Link>
+              <Link href="/trips" className="text-stone-600 hover:text-stone-900">Trips</Link>
+              <Link href="/shop" className="text-stone-600 hover:text-stone-900">Shop</Link>
+            </div>
             <div className="ml-auto flex items-center gap-3 text-sm">
               {email ? (
                 <>

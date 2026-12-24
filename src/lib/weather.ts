@@ -1,3 +1,4 @@
+import { addDays } from "./dates";
 import type { DayWeather } from "./types";
 
 // Open-Meteo is free and needs no API key.
@@ -13,13 +14,6 @@ export async function findPlace(city: string): Promise<Place | null> {
   if (!res.ok) return null;
   const data = await res.json();
   return data.results?.[0] ?? null;
-}
-
-// Adds n days to a "YYYY-MM-DD" date and returns the same format.
-function addDays(date: string, n: number): string {
-  const d = new Date(date + "T00:00:00Z");
-  d.setUTCDate(d.getUTCDate() + n);
-  return d.toISOString().slice(0, 10);
 }
 
 async function fetchDays(base: string, place: Place, from: string, to: string, estimated: boolean) {

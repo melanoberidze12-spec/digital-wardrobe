@@ -4,11 +4,9 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { CATEGORIES, FORMALITIES, NO_WARMTH } from "@/lib/types";
-import { describeClothing, makeShopPhoto, type ItemGuess } from "@/lib/gemini";
-
-const MAX_BYTES = 8 * 1024 * 1024; // 8 MB
-const IMAGE_TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+import { CATEGORIES, type Category } from "@/lib/types";
+import { isPhoto, readItemValues, uploadPhoto } from "@/lib/itemInput";
+import { describeClothing, makeNeatPhoto, type ItemGuess } from "@/lib/gemini";
 
 export type FormState = { error: string } | null;
 
@@ -17,49 +15,59 @@ export async function addItem(_prev: FormState, formData: FormData): Promise<For
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) return { error: "Please log in again." };
 
-  // 1) Read and check the form values. Never trust what the browser sends.
+  const values = readItemValues(formData);
+  if ("error" in values) return values;
+  const upload = await uploadPhoto(supabase, auth.user.id, formData.get("photo"));
+  if ("error" in upload) return upload;
 
-
-  const name = String(formData.get("name") ?? "").trim();
-  const category = String(formData.get("category"));
-  const color = String(formData.get("color") ?? "").trim();
-  const formality = String(formData.get("formality"));
-  // Bags and accessories have no warmth, so they always get 1.
-  const warmth = NO_WARMTH.includes(category) ? 1 : Number(formData.get("warmth"));
-  const weightKg = Number(formData.get("weightKg"));
-  const photo = formData.get("photo");
-
-  if (!name || !color) return { error: "Please fill in the name and colour." };
-  if (!(CATEGORIES as readonly string[]).includes(category)) return { error: "Pick a category." };
-  if (!(FORMALITIES as readonly string[]).includes(formality)) return { error: "Pick a style." };
-  if (![1, 2, 3].includes(warmth)) return { error: "Pick how warm it is." };
-  if (!(weightKg > 0 && weightKg <= 5)) return { error: "Weight should be between 0.05 and 5 kg." };
-  if (!(photo instanceof File) || photo.size === 0) return { error: "Please add a photo." };
-  if (photo.size > MAX_BYTES) return { error: "The photo is too big (max 8 MB)." };
-  const ext = IMAGE_TYPES[photo.type];
-  if (!ext) return { error: "Use a JPG, PNG or WebP photo." };
-
-
-  const path = `${auth.user.id}/${crypto.randomUUID()}.${ext}`;
-  const upload = await supabase.storage.from("wardrobe").upload(path, photo, { contentType: photo.type });
-  if (upload.error) {
-    console.error("Upload failed:", upload.error);
-    return { error: "The photo didn't upload. Try again." };
-  }
-
-
-  const { error } = await supabase.from("items").insert({
-    name, category, color, formality, warmth, weight_kg: weightKg, image_path: path,
-  });
+  const { error } = await supabase.from("items").insert({ ...values, image_path: upload.path });
   if (error) {
-    console.error("Insert failed:", error);
-    await supabase.storage.from("wardrobe").remove([path]); 
+    console.error("Insert failed:", error.code, error.message);
+    await supabase.storage.from("wardrobe").remove([upload.path]);
     return { error: "Couldn't save the item. Try again." };
   }
 
-  revalidatePath("/wardrobe"); // tell Next.js the wardrobe page has new data
-  // "Save & add next" → back to an empty form. A new ?n= value makes the form start fresh.
+  revalidatePath("/wardrobe");
+  // "Save & add next" opens an empty form. The changing ?n= value is what resets it.
   if (formData.get("next") === "another") redirect(`/wardrobe/new?n=${Date.now()}`);
+  redirect("/wardrobe");
+}
+
+/** Saves changed details. The form sends a photo only when that changed too. */
+export async function updateItem(_prev: FormState, formData: FormData): Promise<FormState> {
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) return { error: "Please log in again." };
+
+  const values = readItemValues(formData);
+  if ("error" in values) return values;
+
+  const id = String(formData.get("id"));
+  const { data: current } = await supabase.from("items").select("image_path").eq("id", id).maybeSingle();
+  if (!current) return { error: "This item no longer exists." };
+
+  let newPath: string | null = null;
+  if (formData.has("photo")) {
+    const upload = await uploadPhoto(supabase, auth.user.id, formData.get("photo"));
+    if ("error" in upload) return upload;
+    newPath = upload.path;
+  }
+
+  const { data: updated, error } = await supabase
+    .from("items")
+    .update({ ...values, image_path: newPath ?? current.image_path })
+    .eq("id", id)
+    .select("id");
+  // Row-level security doesn't report a forbidden update as an error; it just changes no rows.
+  if (error || updated.length === 0) {
+    console.error("Update failed:", error ? `${error.code} ${error.message}` : "no row changed, check the update policy on items");
+    if (newPath) await supabase.storage.from("wardrobe").remove([newPath]);
+    return { error: "Couldn't save the changes. Try again." };
+  }
+
+  // Only now is the old photo unused.
+  if (newPath) await supabase.storage.from("wardrobe").remove([current.image_path]);
+  revalidatePath("/wardrobe");
   redirect("/wardrobe");
 }
 
@@ -69,7 +77,7 @@ export async function describePhoto(formData: FormData): Promise<ItemGuess | { e
   if (!auth.user) return { error: "Please log in again." }; // only logged-in users may use your AI quota
 
   const photo = formData.get("photo");
-  if (!(photo instanceof File) || photo.size === 0 || photo.size > MAX_BYTES || !IMAGE_TYPES[photo.type]) {
+  if (!isPhoto(photo)) {
     return { error: "Use a JPG, PNG or WebP photo under 8 MB." };
   }
 
@@ -90,12 +98,14 @@ export async function neatenPhoto(formData: FormData): Promise<{ data: string; m
   if (!auth.user) return { error: "Please log in again." };
 
   const photo = formData.get("photo");
-  if (!(photo instanceof File) || photo.size === 0 || photo.size > MAX_BYTES || !IMAGE_TYPES[photo.type]) {
+  if (!isPhoto(photo)) {
     return { error: "Use a JPG, PNG or WebP photo under 8 MB." };
   }
+  const category = String(formData.get("category"));
+  if (!(CATEGORIES as readonly string[]).includes(category)) return { error: "Pick a category first." };
   try {
     const data = Buffer.from(await photo.arrayBuffer()).toString("base64");
-    return await makeShopPhoto({ data, mimeType: photo.type });
+    return await makeNeatPhoto({ data, mimeType: photo.type }, category as Category);
   } catch (err) {
     console.error("Make it neat failed:", err);
     return { error: "Couldn't make a neat version right now. You can still save the original." };

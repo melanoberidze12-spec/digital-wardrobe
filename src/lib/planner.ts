@@ -2,19 +2,27 @@ import { ThinkingLevel } from "@google/genai";
 import { generate } from "./gemini";
 import type { DayWeather, Item } from "./types";
 
-export type Outfit = { title: string; occasion: string; items: Item[]; note: string };
 export type MissingPiece = { description: string; why: string; shopUrl: string };
+
+export type PlannedDay = {
+  date: string;
+  /** What happens that day: the traveller's own words, or a suggestion where they gave none. */
+  activity: string;
+  title: string;
+  note: string;
+  itemIds: string[];
+};
+
 export type TripPlan = {
-  outfits: Outfit[];
-  packing: Item[];     
-  packingKg: number;
+  days: PlannedDay[];
   missingPiece: MissingPiece | null;
   tips: string[];
 };
 
 type TripInput = {
   items: Item[];
-  days: DayWeather[];
+  /** `plan` is what the traveller wants to do that day; empty when not specified. */
+  days: (DayWeather & { plan: string })[];
   place: string;
   kg: number;
   plans: string;
@@ -24,17 +32,18 @@ type TripInput = {
 const schema = {
   type: "object",
   properties: {
-    outfits: {
+    days: {
       type: "array",
       items: {
         type: "object",
         properties: {
-          title: { type: "string", description: "Short name, e.g. 'City walk'" },
-          occasion: { type: "string", description: "When to wear it, e.g. 'daytime sightseeing'" },
+          date: { type: "string", description: "The day's date exactly as given, YYYY-MM-DD" },
+          activity: { type: "string", description: "What the day is for, max 6 words, e.g. 'Sightseeing in Valletta'" },
+          title: { type: "string", description: "Short outfit name, e.g. 'City walk'" },
           itemIds: { type: "array", items: { type: "string" } },
           note: { type: "string", description: "One short styling tip" },
         },
-        required: ["title", "occasion", "itemIds", "note"],
+        required: ["date", "activity", "title", "itemIds", "note"],
       },
     },
     missingPiece: {
@@ -49,29 +58,39 @@ const schema = {
     },
     tips: { type: "array", items: { type: "string" } },
   },
-  required: ["outfits", "missingPiece", "tips"],
+  required: ["days", "missingPiece", "tips"],
 };
 
+type RawDay = { date?: string; activity?: string; title?: string; itemIds?: string[]; note?: string };
+
+/**
+ * Plans one outfit per trip day from the traveller's own clothes.
+ * The result always has exactly one entry per requested day. A day the model skipped comes back
+ * without pieces, for the traveller to fill in.
+ */
 export async function planTrip(trip: TripInput): Promise<TripPlan> {
   const wardrobe = trip.items.map((i) => ({
     id: i.id, name: i.name, category: i.category, color: i.color,
     warmth: i.warmth, formality: i.formality, weightKg: i.weightKg,
   }));
-  const weather = trip.days.map((d) => `${d.date}: ${d.min}–${d.max}°C, rain ${d.rainChance}%`);
+  const days = trip.days.map(
+    (d) => `${d.date}: ${d.min}–${d.max}°C, rain ${d.rainChance}%, plan: ${d.plan || "not specified"}`,
+  );
 
   const prompt = [
-    `Plan travel outfits for a trip to ${trip.place} (${trip.days.length} days).`,
-    `Weather:\n${weather.join("\n")}`,
-    `Plans: ${trip.plans || "not specified"}.`,
+    `Plan one travel outfit for every day of a trip to ${trip.place} (${trip.days.length} days).`,
+    `Days:\n${days.join("\n")}`,
+    `Wishes for the whole trip: ${trip.plans || "not specified"}.`,
     `Luggage limit: ${trip.kg} kg for clothes.`,
     trip.headscarf ? "The traveller wears a headscarf: every outfit must include one item from the 'scarf' category, if any exist." : "",
     "Rules:",
+    "- Return every day above exactly once, in the same order.",
+    "- Where a day has a plan, keep it as the activity. Otherwise suggest one that suits the place, the weather and the wishes.",
     "- Use ONLY items from the wardrobe below, by id. Never invent items.",
-    "- Make up to 5 different outfits. Re-using the same pieces in several outfits is good: fewer pieces to pack.",
     "- Each outfit needs a top and a bottom, or a dress. Add outerwear when it's cool (below about 15°C).",
-    "- Add a bag, shoes or an accessory to an outfit when one fits the occasion.",
-    "- Every outfit must differ from the others by at least one piece. With few clothes, make fewer outfits rather than repeats.",
-    "- Match colours and formality. Fit the outfits to the plans.",
+    "- Add a bag, shoes or an accessory to an outfit when one fits the activity.",
+    "- Re-use pieces across days to pack less, but don't repeat the whole outfit of the day before.",
+    "- Match colours and formality. Fit each outfit to that day's weather and activity.",
     "- If one missing piece would clearly complete more outfits, describe it in missingPiece; otherwise null.",
     "- tips: up to 3 short packing tips for this weather.",
     `Wardrobe:\n${JSON.stringify(wardrobe)}`,
@@ -82,24 +101,24 @@ export async function planTrip(trip: TripInput): Promise<TripPlan> {
     config: {
       responseMimeType: "application/json",
       responseJsonSchema: schema,
-      thinkingConfig: { thinkingLevel: ThinkingLevel.LOW }, 
+      thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
     },
   });
   const raw = JSON.parse(response.text ?? "{}");
 
-  const byId = new Map(trip.items.map((i) => [i.id, i]));
-  const outfits: Outfit[] = (Array.isArray(raw.outfits) ? raw.outfits : [])
-    .slice(0, 5)
-    .map((o: { title?: string; occasion?: string; itemIds?: string[]; note?: string }) => ({
-      title: String(o.title ?? "Outfit"),
-      occasion: String(o.occasion ?? ""),
-      note: String(o.note ?? ""),
-      items: [...new Set(o.itemIds ?? [])].map((id) => byId.get(id)).filter((i): i is Item => Boolean(i)),
-    }))
-    .filter((o: Outfit) => o.items.length >= 2);
-
-  const packing = [...new Map(outfits.flatMap((o) => o.items).map((i) => [i.id, i])).values()];
-  const packingKg = Math.round(packing.reduce((sum, i) => sum + i.weightKg, 0) * 100) / 100;
+  const ownedIds = new Set(trip.items.map((i) => i.id));
+  const rawDays: RawDay[] = Array.isArray(raw.days) ? raw.days : [];
+  const planned = trip.days.map(({ date, plan }): PlannedDay => {
+    const day = rawDays.find((d) => d.date === date);
+    return {
+      date,
+      activity: (plan || String(day?.activity ?? "")).slice(0, 200),
+      title: String(day?.title ?? "").slice(0, 80),
+      note: String(day?.note ?? "").slice(0, 300),
+      itemIds: [...new Set(day?.itemIds ?? [])].filter((id) => ownedIds.has(id)),
+    };
+  });
+  if (planned.every((day) => day.itemIds.length === 0)) throw new Error("The plan contains no usable outfits");
 
   const mp = raw.missingPiece;
   const missingPiece = mp?.description
@@ -111,5 +130,5 @@ export async function planTrip(trip: TripInput): Promise<TripPlan> {
     : null;
 
   const tips = (Array.isArray(raw.tips) ? raw.tips : []).slice(0, 3).map(String);
-  return { outfits, packing, packingKg, missingPiece, tips };
+  return { days: planned, missingPiece, tips };
 }
