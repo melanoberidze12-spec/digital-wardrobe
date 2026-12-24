@@ -1,6 +1,9 @@
 
 
-export const CATEGORIES = ["top", "bottom", "outerwear", "dress", "scarf", "shoes", "accessory"] as const;
+export const CATEGORIES = ["top", "bottom", "outerwear", "dress", "scarf", "shoes", "bag", "accessory"] as const;
+
+// For these, "how warm is it?" doesn't make sense, so the form hides the question.
+export const NO_WARMTH: readonly string[] = ["bag", "accessory"];
 export const FORMALITIES = ["casual", "smart", "dressy"] as const;
 
 export type Category = (typeof CATEGORIES)[number];

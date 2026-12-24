@@ -69,6 +69,8 @@ export async function planTrip(trip: TripInput): Promise<TripPlan> {
     "- Use ONLY items from the wardrobe below, by id. Never invent items.",
     "- Make up to 5 different outfits. Re-using the same pieces in several outfits is good: fewer pieces to pack.",
     "- Each outfit needs a top and a bottom, or a dress. Add outerwear when it's cool (below about 15°C).",
+    "- Add a bag, shoes or an accessory to an outfit when one fits the occasion.",
+    "- Every outfit must differ from the others by at least one piece. With few clothes, make fewer outfits rather than repeats.",
     "- Match colours and formality. Fit the outfits to the plans.",
     "- If one missing piece would clearly complete more outfits, describe it in missingPiece; otherwise null.",
     "- tips: up to 3 short packing tips for this weather.",
