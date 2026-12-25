@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { drawOutfitPicture, loadPictureAssets, type PictureAssets } from "@/lib/client/outfitPicture";
 import type { Item } from "@/lib/types";
-import { ShareIcon, iconButton } from "../icons";
+import { CloseIcon, ShareIcon, iconButton } from "../icons";
 
 const NAME_KEY = "share-name";
 const REDRAW_DELAY_MS = 250;
@@ -19,7 +19,7 @@ export default function ShareOutfit({ pieces, firstName }: ShareOutfitProps) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} aria-label="Share outfit" title="Share" className={iconButton.share}>
+      <button type="button" onClick={() => setOpen(true)} aria-label="Share outfit" title="Share" className={iconButton}>
         <ShareIcon />
       </button>
       {open && <ShareDialog pieces={pieces} firstName={firstName} onClose={() => setOpen(false)} />}
@@ -29,15 +29,18 @@ export default function ShareOutfit({ pieces, firstName }: ShareOutfitProps) {
 
 function ShareDialog({ pieces, firstName, onClose }: ShareOutfitProps & { onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
   const [name, setName] = useState(() => localStorage.getItem(NAME_KEY) ?? firstName);
   const [assets, setAssets] = useState<PictureAssets | null>(null);
   // Kept together with the name it shows, to tell whether it is still up to date.
   const [picture, setPicture] = useState<{ file: File; url: string; name: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  // Focus starts on the title; by default it would draw an outline around the first icon.
   useEffect(() => {
     const el = dialog.current;
     el?.showModal();
+    heading.current?.focus();
     return () => el?.close();
   }, []);
 
@@ -100,9 +103,9 @@ function ShareDialog({ pieces, firstName, onClose }: ShareOutfitProps & { onClos
     >
       <div className="p-4">
         <div className="flex items-center justify-between">
-          <h2 className="font-semibold">Share outfit</h2>
-          <button type="button" onClick={onClose} aria-label="Close" className="-mr-2 h-10 w-10 text-xl text-stone-500 hover:text-stone-900">
-            ×
+          <h2 ref={heading} tabIndex={-1} className="font-semibold outline-none">Share outfit</h2>
+          <button type="button" onClick={onClose} aria-label="Close" className={`${iconButton} -mr-3`}>
+            <CloseIcon />
           </button>
         </div>
 

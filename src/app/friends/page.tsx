@@ -29,7 +29,7 @@ export default async function FriendsPage() {
                     {name !== email && <span className="block truncate text-sm text-stone-500">{email}</span>}
                     <span className="text-sm underline underline-offset-4">Build an outfit</span>
                   </Link>
-                  <DeleteButton action={endShare} id={shareId} label={`Remove ${name}`} question={`Remove ${name}'s wardrobe from your app? They would have to share it again.`} />
+                  <DeleteButton action={endShare} id={shareId} label={`Remove ${name}`} question={`Remove ${name}'s wardrobe?`} detail="To see it again, they have to share it with you again." confirmLabel="Remove" />
                 </li>
               ))}
             </ul>
@@ -45,7 +45,7 @@ export default async function FriendsPage() {
               {shares.viewers.map(({ id, email }) => (
                 <li key={id} className="flex items-center gap-3 py-3">
                   <span className="min-w-0 flex-1 truncate">{email}</span>
-                  <DeleteButton action={endShare} id={id} label={`Stop sharing with ${email}`} question={`Stop sharing your wardrobe with ${email}?`} />
+                  <DeleteButton action={endShare} id={id} label={`Stop sharing with ${email}`} question={`Stop sharing with ${email}?`} detail="Your clothes also disappear from outfits they saved." confirmLabel="Stop" />
                 </li>
               ))}
             </ul>

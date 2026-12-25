@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import ItemCard from "@/components/ItemCard";
 import { getItems } from "@/lib/items";
+import WardrobeGrid from "./WardrobeGrid";
 
 export const metadata: Metadata = { title: "My wardrobe" };
 
@@ -25,9 +25,7 @@ export default async function WardrobePage() {
           Your wardrobe is empty. Add your first piece of clothing.
         </p>
       ) : (
-        <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
-          {items.map((item) => <ItemCard key={item.id} item={item} />)}
-        </div>
+        <WardrobeGrid items={items} />
       )}
     </section>
   );

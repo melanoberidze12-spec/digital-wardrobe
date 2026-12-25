@@ -12,6 +12,17 @@ export type Category = (typeof CATEGORIES)[number];
 export function categoryLabel(category: Category): string {
   return category === "scarf" ? "hijab / scarf" : category;
 }
+
+const PLURALS: Record<Category, string> = {
+  top: "Tops", bottom: "Bottoms", outerwear: "Outerwear", dress: "Dresses", scarf: "Hijabs & scarves",
+  shoes: "Shoes", bag: "Bags", accessory: "Accessories",
+};
+
+/** Name of a whole category, as used for filters. */
+export function categoryPlural(category: Category): string {
+  return PLURALS[category];
+}
+
 export type Formality = (typeof FORMALITIES)[number];
 
 export type Item = {

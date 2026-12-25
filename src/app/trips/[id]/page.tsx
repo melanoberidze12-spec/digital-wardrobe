@@ -34,7 +34,7 @@ export default async function TripPage({ params }: PageProps<"/trips/[id]">) {
             {[trip.country !== trip.title && trip.country, formatRange(trip.startDate, trip.endDate)].filter(Boolean).join(" · ")}
           </p>
         </div>
-        <DeleteButton action={deleteTrip} id={trip.id} label="Delete trip" question="Delete this trip and all its outfits?" />
+        <DeleteButton action={deleteTrip} id={trip.id} label="Delete trip" question="Delete this trip?" detail="All its outfits are deleted too." />
       </div>
       <TripBoard trip={trip} items={items} firstName={firstName} />
     </section>

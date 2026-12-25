@@ -73,13 +73,13 @@ export async function describeClothing(photo: { data: string; mimeType: string }
       { inlineData: photo },
       {
         text:
-          "This photo shows ONE piece of clothing, a bag or an accessory (headscarves count as 'scarf', handbags and backpacks as 'bag'). " +
+          "This photo shows ONE piece of clothing, a bag or an accessory (headscarves count as 'scarf', hats and caps as 'accessory', handbags and backpacks as 'bag'). " +
           "First look at how it is made. A hijab or headscarf is a plain flat rectangle or square of fabric: straight sides, " +
           "thin hemmed edges, and no waistband, zip, darts or shaping. It is often photographed folded over a hanger bar, " +
           "where it hangs like a long straight panel and is easily mistaken for a skirt. Call that a hijab, category 'scarf'. " +
           "Choose a skirt only if you can see a waistband, zip, clips holding a waist, a shaped waist-to-hip line or a flared cut. " +
           "Describe it for a digital wardrobe. Estimate a realistic weight for packing " +
-          "(e.g. t-shirt 0.15, shirt 0.2, skirt 0.3, jeans 0.6, jacket 0.7, coat 1.2, scarf 0.1).",
+          "(e.g. t-shirt 0.15, shirt 0.2, skirt 0.3, jeans 0.6, jacket 0.7, coat 1.2, scarf 0.1, hat 0.1).",
       },
     ],
     config: {

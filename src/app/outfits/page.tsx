@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import DeleteButton from "@/components/DeleteButton";
-import { KeepIcon, iconButton } from "@/components/icons";
-import FlatLay from "@/components/outfit/FlatLay";
+import OutfitCard from "@/components/outfit/OutfitCard";
 import ShareOutfit from "@/components/outfit/ShareOutfit";
 import { getSuggestions } from "@/lib/friends";
 import { getVisibleItems } from "@/lib/items";
@@ -36,23 +35,26 @@ export default async function OutfitsPage() {
           <div className="mt-6 grid grid-cols-2 items-end gap-x-6 gap-y-10 sm:grid-cols-3">
             {suggestions.map(({ id, from, pieceIds }) => {
               const pieces = piecesOf(pieceIds);
+              const remove = (
+                <DeleteButton action={deleteSuggestion} id={id} label="Remove this outfit" question={`Remove this outfit from ${from}?`} confirmLabel="Remove" />
+              );
+              if (pieces.length === 0) {
+                return (
+                  <div key={id} className="text-center text-sm text-stone-500">
+                    <p>The clothes of this outfit from {from} are no longer available.</p>
+                    {remove}
+                  </div>
+                );
+              }
               return (
                 <div key={id}>
-                  {pieces.length > 0 ? (
-                    <FlatLay size="preview" pieces={pieces} />
-                  ) : (
-                    <p className="py-8 text-center text-sm text-stone-500">These clothes are no longer available.</p>
-                  )}
+                  <OutfitCard pieces={pieces} title={`Made by ${from}`} actions={remove}>
+                    <form action={keepSuggestion} className="mt-6 text-center">
+                      <input type="hidden" name="id" value={id} />
+                      <button className="rounded-xl bg-stone-900 px-6 py-2.5 font-medium text-white hover:bg-stone-700">Keep this outfit</button>
+                    </form>
+                  </OutfitCard>
                   <p className="mt-3 text-center text-sm text-stone-600 [overflow-wrap:anywhere]">Made by {from}</p>
-                  <div className="mt-2 flex justify-center gap-2">
-                    {pieces.length > 0 && (
-                      <form action={keepSuggestion}>
-                        <input type="hidden" name="id" value={id} />
-                        <button aria-label="Keep this outfit" title="Keep" className={iconButton.keep}><KeepIcon /></button>
-                      </form>
-                    )}
-                    <DeleteButton action={deleteSuggestion} id={id} label="Remove this outfit" question={`Remove this outfit from ${from}?`} />
-                  </div>
                 </div>
               );
             })}
@@ -67,13 +69,12 @@ export default async function OutfitsPage() {
       ) : (
         <div className="mt-10 grid grid-cols-2 items-end gap-x-6 gap-y-12 sm:grid-cols-3">
           {withPieces.map((outfit) => (
-            <div key={outfit.id}>
-              <FlatLay size="preview" pieces={outfit.pieces} />
-              <div className="mt-3 flex justify-center gap-2">
+            <OutfitCard key={outfit.id} pieces={outfit.pieces} title="Outfit" actions={
+              <>
                 <ShareOutfit pieces={outfit.pieces} firstName={firstName} />
-                <DeleteButton action={deleteOutfit} id={outfit.id} label="Delete outfit" question="Delete this outfit?" />
-              </div>
-            </div>
+                <DeleteButton action={deleteOutfit} id={outfit.id} label="Delete outfit" question="Delete this outfit?" detail="Your clothes stay in your wardrobe." />
+              </>
+            } />
           ))}
         </div>
       )}

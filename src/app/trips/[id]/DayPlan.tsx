@@ -85,7 +85,7 @@ export default function DayPlan({ tripId, day, items, pieces, pieceIds, firstNam
         {editing && day.note && !day.confirmed && <p className="mx-auto mb-3 max-w-md text-sm text-stone-600">{day.note}</p>}
         <p className="text-sm text-stone-500">This outfit: {packFor([pieces]).totalKg} kg</p>
         {error && <p role="alert" className="mt-2 text-red-700">{error}</p>}
-        <div className="mt-3 flex justify-center gap-3">
+        <div className="mt-3 flex justify-center gap-2">
           {editing ? (
             <>
               <button
@@ -104,7 +104,7 @@ export default function DayPlan({ tripId, day, items, pieces, pieceIds, firstNam
             </>
           ) : (
             <>
-              <button type="button" onClick={() => setEditing(true)} aria-label="Edit outfit" title="Edit" className={iconButton.edit}>
+              <button type="button" onClick={() => setEditing(true)} aria-label="Edit outfit" title="Edit" className={iconButton}>
                 <EditIcon />
               </button>
               <ShareOutfit pieces={pieces} firstName={firstName} />

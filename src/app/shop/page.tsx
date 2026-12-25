@@ -50,14 +50,14 @@ export default async function ShopPage() {
                   <div className="mt-4">
                     <FindResult find={item} outfits={outfits} reason={reason} wardrobe={items} />
                   </div>
+                  <div className="mt-8 flex items-center justify-center gap-2 text-sm">
+                    <form action={buyFind}>
+                      <input type="hidden" name="id" value={item.id} />
+                      <button className="rounded-xl bg-stone-900 px-4 py-2 font-medium text-white hover:bg-stone-700">I bought it</button>
+                    </form>
+                    <DeleteButton action={deleteFind} id={item.id} label={`Remove ${item.name}`} question={`Remove “${item.name}” from this list?`} confirmLabel="Remove" />
+                  </div>
                 </details>
-                <div className="mt-3 flex items-center gap-4 text-sm">
-                  <form action={buyFind}>
-                    <input type="hidden" name="id" value={item.id} />
-                    <button className="rounded-xl bg-stone-900 px-4 py-2 font-medium text-white hover:bg-stone-700">I bought it</button>
-                  </form>
-                  <DeleteButton action={deleteFind} id={item.id} label={`Remove ${item.name}`} question={`Remove “${item.name}” from this list?`} />
-                </div>
               </li>
             ))}
           </ul>

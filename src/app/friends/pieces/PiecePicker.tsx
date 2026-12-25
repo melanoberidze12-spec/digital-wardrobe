@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import type { Item } from "@/lib/types";
+import CategoryChips from "@/components/CategoryChips";
+import type { Category, Item } from "@/lib/types";
 import { setPieceShared } from "../actions";
 
 /** Grid of the user's clothes where every tap is saved at once. */
@@ -10,6 +11,7 @@ export default function PiecePicker({ items, hiddenIds }: { items: Item[]; hidde
   const [hidden, setHidden] = useState(() => new Set(hiddenIds));
   // A second tap must wait for the first, or the two could be saved in the wrong order.
   const [savingIds, setSavingIds] = useState<ReadonlySet<string>>(new Set());
+  const [category, setCategory] = useState<Category | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   function mark(id: string, isHidden: boolean) {
@@ -35,13 +37,16 @@ export default function PiecePicker({ items, hiddenIds }: { items: Item[]; hidde
     }
   }
 
+  const shown = category ? items.filter((item) => item.category === category) : items;
+
   return (
     <>
-      <p aria-live="polite" className="sticky top-0 z-10 -mx-4 mt-4 bg-stone-50/95 px-4 py-2 text-sm text-stone-600">
+      <div className="mt-4"><CategoryChips selected={category} onSelect={setCategory} /></div>
+      <p aria-live="polite" className="sticky top-0 z-10 -mx-4 mt-2 bg-stone-50/95 px-4 py-2 text-sm text-stone-600">
         {error ? <span className="text-red-700">{error}</span> : `Friends see ${items.length - hidden.size} of ${items.length} pieces`}
       </p>
       <div className="mt-2 grid grid-cols-3 gap-4 sm:grid-cols-5">
-        {items.map((item) => {
+        {shown.map((item) => {
           const visible = !hidden.has(item.id);
           return (
             <button key={item.id} type="button" aria-pressed={visible} aria-label={`${item.name}: visible to friends`}
@@ -49,7 +54,7 @@ export default function PiecePicker({ items, hiddenIds }: { items: Item[]; hidde
               <span className={`relative block aspect-[3/4] transition ${visible ? "" : "opacity-30 grayscale"}`}>
                 {item.imageUrl && <Image src={item.imageUrl} alt="" fill unoptimized className="object-contain" />}
               </span>
-              <span className={`mt-1 inline-block rounded-full px-2.5 py-1 ${visible ? "bg-emerald-100 text-emerald-800" : "bg-stone-200 text-stone-600"}`}>
+              <span className={`mt-1 inline-block rounded-full px-2.5 py-1 ${visible ? "text-stone-600" : "bg-stone-200 text-stone-600"}`}>
                 {visible ? "Visible" : "Hidden"}
               </span>
             </button>
