@@ -3,7 +3,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { Geist } from "next/font/google";
 import "./globals.css";
-import logo from "./icon.png";
 import NavLinks from "@/components/NavLinks";
 import { APP_NAME } from "@/lib/brand";
 import { createClient } from "@/lib/supabase/server";
@@ -31,8 +30,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           <div className="mx-auto max-w-4xl px-4 pt-3">
             <div className="flex items-center gap-3 pb-1">
               {/* Logo and serif lettering set the name apart from the tabs below it. */}
-              <Link href="/" className="flex items-center gap-2.5 font-serif text-xl tracking-tight">
-                <Image src={logo} alt="" className="h-9 w-9 rounded-lg" />
+              <Link href="/" className="flex items-center gap-2.5 font-serif text-xl tracking-tight whitespace-nowrap max-[359px]:text-base">
+                <Image src="/logo.png" alt="" width={480} height={205} loading="eager" className="h-7 w-auto max-[359px]:h-6" />
                 {APP_NAME}
               </Link>
               <div className="ml-auto flex items-center gap-3 text-sm">
@@ -40,7 +39,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
                   <>
                     <span className="hidden text-stone-500 sm:inline">{email}</span>
                     <form action="/auth/signout" method="post">
-                      <button className="rounded-lg px-3 py-1.5 ring-1 ring-stone-300 hover:bg-stone-50">Log out</button>
+                      <button className="rounded-lg px-3 py-1.5 whitespace-nowrap ring-1 ring-stone-300 hover:bg-stone-50">Log out</button>
                     </form>
                   </>
                 ) : (

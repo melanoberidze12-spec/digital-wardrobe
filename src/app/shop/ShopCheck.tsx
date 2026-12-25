@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { unstable_rethrow } from "next/navigation";
 import { addItem } from "@/app/wardrobe/actions";
-import PhotoButtons from "@/components/PhotoButtons";
+import PhotoPicker from "@/components/PhotoPicker";
 import { removeBackground } from "@/lib/client/removeBackground";
 import { rotateImage, shrinkImage } from "@/lib/client/shrinkImage";
 import { CATEGORIES, categoryLabel, type Category, type Item } from "@/lib/types";
@@ -143,15 +143,20 @@ export default function ShopCheck({ wardrobe }: { wardrobe: Item[] }) {
 
   return (
     <div className="mt-6">
-      {shownUrl && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={shownUrl} alt="The piece you are checking" className="mx-auto mb-4 h-64 max-w-full object-contain" />
-      )}
-      <div className="mx-auto max-w-xs">
-        <PhotoButtons hasPhoto={photo !== null} disabled={busy} onChoose={onPhotoChosen} />
-      </div>
+      <PhotoPicker label={shownUrl ? "Check another piece" : "Take a photo"} disabled={busy} onChoose={onPhotoChosen}
+        className={`mx-auto max-w-xs ${shownUrl ? "h-64" : "h-48 rounded-3xl bg-stone-900 text-white"}`}>
+        <div className="absolute inset-0 flex items-center justify-center">
+          {shownUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={shownUrl} alt="The piece you are checking" className="h-full w-full object-contain" />
+          ) : (
+            <span className="text-lg font-medium">Take a photo</span>
+          )}
+        </div>
+      </PhotoPicker>
       {photo && (
         <p className="mt-2 text-center text-xs text-stone-500">
+          Tap the photo to check another piece.
           <button type="button" onClick={onRotate} disabled={busy} className="ml-2 py-2 underline underline-offset-4">Rotate</button>
           {cutout && (
             <button type="button" onClick={() => setShowOriginal((v) => !v)} className="ml-2 py-2 underline underline-offset-4">

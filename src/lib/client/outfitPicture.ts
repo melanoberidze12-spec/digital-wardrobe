@@ -10,7 +10,7 @@ const CLOTHES_BOTTOM = 1190;
 
 const BACKGROUND = "#faf7f2";
 const TEXT = "#1c1917";
-const LOGO_URL = "/icon.png";
+const LOGO_URL = "/logo.png";
 
 /** Heights relative to a top, so the pieces keep believable proportions to each other. */
 const RELATIVE_HEIGHT: Record<Category, number> = {
@@ -76,22 +76,18 @@ function drawTitle(ctx: CanvasRenderingContext2D, title: string, font: string) {
 }
 
 function drawBrand(ctx: CanvasRenderingContext2D, logo: ImageBitmap, font: string) {
-  const size = 60;
-  const gap = 18;
+  const height = 52;
+  const width = (height * logo.width) / logo.height;
+  const gap = 24;
   ctx.font = `500 32px ${font}`;
-  const left = (WIDTH - size - gap - ctx.measureText(APP_NAME).width) / 2;
-  const top = 1240;
+  const left = (WIDTH - width - gap - ctx.measureText(APP_NAME).width) / 2;
+  const middle = 1270;
 
-  ctx.save();
-  ctx.beginPath();
-  ctx.roundRect(left, top, size, size, 14);
-  ctx.clip();
-  ctx.drawImage(logo, left, top, size, size);
-  ctx.restore();
+  ctx.drawImage(logo, left, middle - height / 2, width, height);
 
   ctx.fillStyle = TEXT;
   ctx.textAlign = "left";
-  ctx.fillText(APP_NAME, left + size + gap, top + size / 2);
+  ctx.fillText(APP_NAME, left + width + gap, middle);
 }
 
 function drawClothes(ctx: CanvasRenderingContext2D, pieces: PicturePiece[]) {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useMemo, useState } from "react";
-import PhotoButtons from "@/components/PhotoButtons";
+import PhotoPicker from "@/components/PhotoPicker";
 import TidyPhoto from "./TidyPhoto";
 import { addItem, describePhoto, neatenPhoto, updateItem, type FormState } from "./actions";
 import { CATEGORIES, FORMALITIES, NO_WARMTH, categoryLabel, type Category, type Item } from "@/lib/types";
@@ -192,15 +192,17 @@ export default function ItemForm({ item }: { item?: Item }) {
   return (
     <form action={formAction} className="mt-6 grid gap-4 sm:grid-cols-[260px_1fr]">
       <div className="flex flex-col gap-3">
-        {chosenUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={chosenUrl} alt="Preview" className="aspect-[3/4] w-full rounded-2xl bg-white object-contain" />
-        ) : (
-          <p className="flex h-40 items-center justify-center rounded-2xl border-2 border-dashed border-stone-300 bg-white text-stone-500">
-            Your photo appears here
-          </p>
-        )}
-        <PhotoButtons hasPhoto={Boolean(chosenUrl)} disabled={working} onChoose={onPhotoChosen} />
+        <PhotoPicker label={chosenUrl ? "Replace the photo" : "Take or choose a photo"} disabled={working} onChoose={onPhotoChosen}
+          className="aspect-[3/4] rounded-2xl border-2 border-dashed border-stone-300 bg-white text-stone-500">
+          <div className="absolute inset-0 flex items-center justify-center overflow-hidden rounded-2xl">
+            {chosenUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={chosenUrl} alt="Preview" className="h-full w-full object-contain" />
+            ) : (
+              <span className="p-4 text-center">Tap to take or choose a photo</span>
+            )}
+          </div>
+        </PhotoPicker>
 
         {photos.original && (
           <div className="flex gap-2">
@@ -232,6 +234,7 @@ export default function ItemForm({ item }: { item?: Item }) {
             }}
           />
         )}
+        {item && <p className="text-center text-xs text-stone-500">Tap the photo to replace it.</p>}
 
         {cutoutStatus === "working" && (
           <p className="text-center text-sm text-stone-500">Removing the background… The first time takes a little longer.</p>
