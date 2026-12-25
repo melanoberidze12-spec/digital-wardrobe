@@ -30,11 +30,15 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           <div className="mx-auto max-w-4xl px-4 pt-3">
             <div className="flex items-center gap-3 pb-1">
               {/* Logo and serif lettering set the name apart from the tabs below it. */}
-              <Link href="/" className="flex items-center gap-2.5 font-serif text-xl tracking-tight whitespace-nowrap max-[359px]:text-base">
-                <Image src="/logo.png" alt="" width={480} height={205} loading="eager" className="h-7 w-auto max-[359px]:h-6" />
-                {APP_NAME}
-              </Link>
-              <div className="ml-auto flex items-center gap-3 text-sm">
+              <div className="min-w-0">
+                <Link href="/" className="flex w-fit items-center gap-2.5 font-serif text-xl tracking-tight whitespace-nowrap max-[359px]:text-base">
+                  <Image src="/logo.png" alt="" width={480} height={205} loading="eager" className="h-7 w-auto max-[359px]:h-6" />
+                  {APP_NAME}
+                </Link>
+                {/* Phones have no room for the address next to the button. */}
+                {email && <p className="mt-0.5 truncate text-xs text-stone-500 sm:hidden">{email}</p>}
+              </div>
+              <div className="ml-auto flex shrink-0 items-center gap-3 text-sm">
                 {email ? (
                   <>
                     <span className="hidden text-stone-500 sm:inline">{email}</span>
