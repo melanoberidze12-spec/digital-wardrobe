@@ -154,7 +154,8 @@ export default function ShopCheck({ wardrobe }: { wardrobe: Item[] }) {
         ) : (
           <span className="text-lg font-medium">Take a photo</span>
         )}
-        <input type="file" accept="image/*" className="sr-only" disabled={busy} onChange={(e) => onPhotoChosen(e.currentTarget)} />
+        {/* Invisible but full size: phones open their photo menu from the input's own position and shape. */}
+        <input type="file" accept="image/*" className="absolute inset-0 h-full w-full cursor-pointer opacity-0 [-webkit-tap-highlight-color:transparent]" disabled={busy} onChange={(e) => onPhotoChosen(e.currentTarget)} />
       </label>
       {photo && (
         <p className="mt-2 text-center text-xs text-stone-500">

@@ -192,17 +192,18 @@ export default function ItemForm({ item }: { item?: Item }) {
   return (
     <form action={formAction} className="mt-6 grid gap-4 sm:grid-cols-[260px_1fr]">
       <div className="flex flex-col gap-3">
-        <label className="flex aspect-[3/4] cursor-pointer items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-stone-300 bg-white text-stone-500">
+        <label className="relative flex aspect-[3/4] cursor-pointer items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-stone-300 bg-white text-stone-500">
           {chosenUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={chosenUrl} alt="Preview" className="h-full w-full object-contain" />
           ) : (
             <span className="p-4 text-center">Tap to take or choose a photo</span>
           )}
+          {/* Invisible but full size: phones open their photo menu from the input's own position and shape. */}
           <input
             type="file"
             accept="image/*"
-            className="sr-only"
+            className="absolute inset-0 h-full w-full cursor-pointer opacity-0 [-webkit-tap-highlight-color:transparent]"
             disabled={working}
             onChange={(e) => onPhotoChosen(e.target.files?.[0])}
           />
