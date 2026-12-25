@@ -2,8 +2,10 @@
 
 import { useActionState, useEffect, useMemo, useState } from "react";
 import PhotoPicker from "@/components/PhotoPicker";
+import PictureLimitDialog from "./PictureLimitDialog";
 import TidyPhoto from "./TidyPhoto";
 import { addItem, describePhoto, neatenPhoto, updateItem, type FormState } from "./actions";
+import type { PictureLimit } from "@/lib/pictureLimit";
 import { CATEGORIES, FORMALITIES, NO_WARMTH, categoryLabel, type Category, type Item } from "@/lib/types";
 import { base64ToFile, rotateImage, shrinkImage } from "@/lib/client/shrinkImage";
 import { removeBackground, trimTransparentEdges } from "@/lib/client/removeBackground";
@@ -33,14 +35,22 @@ const VERSIONS = [
 type Version = (typeof VERSIONS)[number]["key"];
 type Photos = Partial<Record<Version, File>>;
 
+type ItemFormProps = {
+  item?: Item;
+  /** AI pictures the user can still make: null means unlimited, undefined that it is unknown. */
+  picturesLeft?: number | null;
+};
+
 /** Form for a piece of clothing. With an `item` it edits that item, without one it adds a new one. */
-export default function ItemForm({ item }: { item?: Item }) {
+export default function ItemForm({ item, picturesLeft }: ItemFormProps) {
   const [photos, setPhotos] = useState<Photos>({});
   const [chosen, setChosen] = useState<Version>("original");
   const [cutoutStatus, setCutoutStatus] = useState<"idle" | "working" | "failed">("idle");
   const [fields, setFields] = useState<Fields>(item ? fieldsOf(item) : EMPTY);
   const [busy, setBusy] = useState<Busy>("idle");
   const [tidying, setTidying] = useState(false);
+  const [left, setLeft] = useState(picturesLeft);
+  const [limit, setLimit] = useState<PictureLimit | null>(null);
   const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
 
   // The photo as it is stored now. Comparing against it tells whether a new one must be uploaded.
@@ -161,16 +171,26 @@ export default function ItemForm({ item }: { item?: Item }) {
 
   async function onMakeNeat() {
     if (!photos.original) return;
+    if (left === 0) {
+      setLimit("used_up");
+      return;
+    }
     setBusy("neatening");
     const body = new FormData();
     body.append("photo", photos.original);
     body.append("category", fields.category);
     try {
       const result = await neatenPhoto(body);
+      if ("limit" in result) {
+        setLimit(result.limit);
+        if (result.limit === "used_up") setLeft(0);
+        return;
+      }
       if ("error" in result) {
         setMessage({ kind: "error", text: result.error });
         return;
       }
+      setLeft((n) => (n ? n - 1 : n));
       const neat = await trimTransparentEdges(base64ToFile(result.data, result.mimeType));
       setPhotos((p) => ({ ...p, neat }));
       setChosen("neat");
@@ -272,6 +292,12 @@ export default function ItemForm({ item }: { item?: Item }) {
             {busy === "neatening" ? "✨ Making it neat… (10–20 s)" : photos.neat ? "✨ Redo the AI photo" : "✨ Make it neat with AI (optional)"}
           </button>
         )}
+        {photos.original && typeof left === "number" && (
+          <p className="text-center text-xs text-stone-500">
+            {left === 0 ? "No AI pictures left" : `${left} AI ${left === 1 ? "picture" : "pictures"} left. Redoing one counts too.`}
+          </p>
+        )}
+        {limit && <PictureLimitDialog limit={limit} onClose={() => setLimit(null)} />}
       </div>
 
       <div className="flex flex-col gap-4">

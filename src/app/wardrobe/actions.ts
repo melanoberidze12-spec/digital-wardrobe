@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { CATEGORIES, type Category } from "@/lib/types";
 import { isPhoto, readItemValues, uploadPhoto } from "@/lib/itemInput";
 import { describeClothing, makeNeatPhoto, type ItemGuess } from "@/lib/gemini";
+import { returnPicture, takePicture, type PictureLimit } from "@/lib/pictureLimit";
 
 export type FormState = { error: string } | null;
 
@@ -91,8 +92,10 @@ export async function describePhoto(formData: FormData): Promise<ItemGuess | { e
   }
 }
 
+type NeatResult = { data: string; mimeType: string } | { error: string } | { limit: PictureLimit };
 
-export async function neatenPhoto(formData: FormData): Promise<{ data: string; mimeType: string } | { error: string }> {
+/** Has the AI redraw a photo, as long as the user has pictures left. Every call that reaches the AI costs money. */
+export async function neatenPhoto(formData: FormData): Promise<NeatResult> {
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) return { error: "Please log in again." };
@@ -103,11 +106,18 @@ export async function neatenPhoto(formData: FormData): Promise<{ data: string; m
   }
   const category = String(formData.get("category"));
   if (!(CATEGORIES as readonly string[]).includes(category)) return { error: "Pick a category first." };
+
+  // Counted before the paid call, so that several requests at once can't exceed the limit.
+  let pictureId: string | undefined;
   try {
+    const taken = await takePicture();
+    if ("limit" in taken) return taken;
+    pictureId = taken.id;
     const data = Buffer.from(await photo.arrayBuffer()).toString("base64");
     return await makeNeatPhoto({ data, mimeType: photo.type }, category as Category);
   } catch (err) {
     console.error("Make it neat failed:", err);
+    if (pictureId) await returnPicture(pictureId);
     return { error: "Couldn't make a neat version right now. You can still save the original." };
   }
 }

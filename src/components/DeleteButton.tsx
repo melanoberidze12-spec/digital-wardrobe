@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useState } from "react";
 import { useFormStatus } from "react-dom";
+import ConfirmDialog from "./ConfirmDialog";
 import { DeleteIcon, deleteIconButton } from "./icons";
 
 type DeleteButtonProps = {
@@ -39,41 +40,6 @@ export default function DeleteButton({ action, id, label, question, detail, conf
         </ConfirmDialog>
       )}
     </>
-  );
-}
-
-type ConfirmDialogProps = { question: string; detail?: string; onCancel: () => void; children: React.ReactNode };
-
-function ConfirmDialog({ question, detail, onCancel, children }: ConfirmDialogProps) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const questionId = useId();
-  useEffect(() => {
-    const el = dialog.current;
-    el?.showModal();
-    return () => el?.close();
-  }, []);
-
-  return (
-    <dialog
-      ref={dialog}
-      role="alertdialog"
-      aria-labelledby={questionId}
-      onCancel={onCancel}
-      onClick={(e) => e.target === e.currentTarget && onCancel()}
-      className="m-auto w-[calc(100%-3rem)] max-w-xs rounded-3xl bg-white text-center text-stone-900 backdrop:bg-stone-900/40"
-    >
-      <div className="p-5">
-        <p id={questionId} className="font-semibold [overflow-wrap:anywhere]">{question}</p>
-        {detail && <p className="mt-1 text-sm text-stone-500">{detail}</p>}
-        <div className="mt-5 flex gap-3">
-          {/* First in order, so it gets the focus and an accidental Enter changes nothing. */}
-          <button type="button" onClick={onCancel} className="flex-1 rounded-xl px-4 py-2.5 font-medium ring-1 ring-stone-300 hover:bg-stone-50">
-            Cancel
-          </button>
-          {children}
-        </div>
-      </div>
-    </dialog>
   );
 }
 
