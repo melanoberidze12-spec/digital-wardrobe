@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useMemo, useState } from "react";
+import PhotoButtons from "@/components/PhotoButtons";
 import TidyPhoto from "./TidyPhoto";
 import { addItem, describePhoto, neatenPhoto, updateItem, type FormState } from "./actions";
 import { CATEGORIES, FORMALITIES, NO_WARMTH, categoryLabel, type Category, type Item } from "@/lib/types";
@@ -108,8 +109,7 @@ export default function ItemForm({ item }: { item?: Item }) {
     }
   }
 
-  async function onPhotoChosen(file: File | undefined) {
-    if (!file) return;
+  async function onPhotoChosen(file: File) {
     setMessage(null);
     setBusy("reading");
 
@@ -192,22 +192,15 @@ export default function ItemForm({ item }: { item?: Item }) {
   return (
     <form action={formAction} className="mt-6 grid gap-4 sm:grid-cols-[260px_1fr]">
       <div className="flex flex-col gap-3">
-        <label className="relative flex aspect-[3/4] cursor-pointer items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-stone-300 bg-white text-stone-500">
-          {chosenUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={chosenUrl} alt="Preview" className="h-full w-full object-contain" />
-          ) : (
-            <span className="p-4 text-center">Tap to take or choose a photo</span>
-          )}
-          {/* Invisible but full size: phones open their photo menu from the input's own position and shape. */}
-          <input
-            type="file"
-            accept="image/*"
-            className="absolute inset-0 h-full w-full cursor-pointer opacity-0 [-webkit-tap-highlight-color:transparent]"
-            disabled={working}
-            onChange={(e) => onPhotoChosen(e.target.files?.[0])}
-          />
-        </label>
+        {chosenUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={chosenUrl} alt="Preview" className="aspect-[3/4] w-full rounded-2xl bg-white object-contain" />
+        ) : (
+          <p className="flex h-40 items-center justify-center rounded-2xl border-2 border-dashed border-stone-300 bg-white text-stone-500">
+            Your photo appears here
+          </p>
+        )}
+        <PhotoButtons hasPhoto={Boolean(chosenUrl)} disabled={working} onChoose={onPhotoChosen} />
 
         {photos.original && (
           <div className="flex gap-2">
@@ -239,7 +232,6 @@ export default function ItemForm({ item }: { item?: Item }) {
             }}
           />
         )}
-        {item && <p className="text-center text-xs text-stone-500">Tap the photo to replace it.</p>}
 
         {cutoutStatus === "working" && (
           <p className="text-center text-sm text-stone-500">Removing the background… The first time takes a little longer.</p>

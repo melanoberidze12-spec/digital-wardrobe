@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { unstable_rethrow } from "next/navigation";
 import { addItem } from "@/app/wardrobe/actions";
+import PhotoButtons from "@/components/PhotoButtons";
 import { removeBackground } from "@/lib/client/removeBackground";
 import { rotateImage, shrinkImage } from "@/lib/client/shrinkImage";
 import { CATEGORIES, categoryLabel, type Category, type Item } from "@/lib/types";
@@ -103,10 +104,7 @@ export default function ShopCheck({ wardrobe }: { wardrobe: Item[] }) {
     }
   }
 
-  async function onPhotoChosen(input: HTMLInputElement) {
-    const file = input.files?.[0];
-    input.value = ""; // otherwise choosing the same photo again wouldn't be noticed
-    if (!file) return;
+  async function onPhotoChosen(file: File) {
     reset();
     try {
       const small = await shrinkImage(file);
@@ -145,21 +143,15 @@ export default function ShopCheck({ wardrobe }: { wardrobe: Item[] }) {
 
   return (
     <div className="mt-6">
-      <label className={`relative mx-auto flex max-w-xs cursor-pointer items-center justify-center focus-within:outline-2 focus-within:outline-stone-900 ${
-        shownUrl ? "h-64" : "h-48 rounded-3xl bg-stone-900 text-white"
-      }`}>
-        {shownUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={shownUrl} alt="The piece you are checking" className="h-full w-full object-contain" />
-        ) : (
-          <span className="text-lg font-medium">Take a photo</span>
-        )}
-        {/* Invisible but full size: phones open their photo menu from the input's own position and shape. */}
-        <input type="file" accept="image/*" className="absolute inset-0 h-full w-full cursor-pointer opacity-0 [-webkit-tap-highlight-color:transparent]" disabled={busy} onChange={(e) => onPhotoChosen(e.currentTarget)} />
-      </label>
+      {shownUrl && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={shownUrl} alt="The piece you are checking" className="mx-auto mb-4 h-64 max-w-full object-contain" />
+      )}
+      <div className="mx-auto max-w-xs">
+        <PhotoButtons hasPhoto={photo !== null} disabled={busy} onChoose={onPhotoChosen} />
+      </div>
       {photo && (
         <p className="mt-2 text-center text-xs text-stone-500">
-          Tap the photo to check another piece.
           <button type="button" onClick={onRotate} disabled={busy} className="ml-2 py-2 underline underline-offset-4">Rotate</button>
           {cutout && (
             <button type="button" onClick={() => setShowOriginal((v) => !v)} className="ml-2 py-2 underline underline-offset-4">
