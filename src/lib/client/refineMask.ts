@@ -118,7 +118,7 @@ function alignToEdges(guide: Float32Array, mask: Mask, width: number, height: nu
 }
 
 /** Share of each colour among the weighted pixels, blurred so that similar shades support each other. */
-function colourHistogram(colours: Uint16Array, weights: Float32Array): Float32Array {
+export function colourHistogram(colours: Uint16Array, weights: Float32Array): Float32Array {
   let histogram = new Float32Array(COLOUR_STEPS ** 3);
   let total = 0;
   for (let i = 0; i < colours.length; i++) {
@@ -137,7 +137,7 @@ function colourHistogram(colours: Uint16Array, weights: Float32Array): Float32Ar
   return histogram.map((value) => value / (total || 1) + 2e-5);
 }
 
-function colourIndices({ data }: Photo): Uint16Array {
+export function colourIndices({ data }: Photo): Uint16Array {
   const indices = new Uint16Array(data.length / 4);
   for (let i = 0; i < indices.length; i++) {
     indices[i] =
@@ -157,7 +157,7 @@ function brightnessOf({ data }: Photo): Float32Array {
 type Region = { size: number; touchesBorder: boolean };
 
 /** Labels groups of adjacent non-zero pixels. Pixels outside any group get the label -1. */
-function connectedRegions(on: Float32Array, width: number, height: number) {
+export function connectedRegions(on: Float32Array, width: number, height: number) {
   const labels = new Int32Array(on.length).fill(-1);
   const regions: Region[] = [];
   const queue = new Int32Array(on.length);
@@ -191,7 +191,7 @@ function connectedRegions(on: Float32Array, width: number, height: number) {
 }
 
 /** Average over a square window around each pixel. A running sum keeps the cost independent of the radius. */
-function boxMean(values: Float32Array, width: number, height: number, radius: number): Float32Array {
+export function boxMean(values: Float32Array, width: number, height: number, radius: number): Float32Array {
   const rows = new Float32Array(values.length);
   const result = new Float32Array(values.length);
   for (let y = 0; y < height; y++) slidingMean(values, rows, y * width, 1, width, radius);

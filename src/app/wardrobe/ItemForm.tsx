@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useMemo, useState } from "react";
+import TidyPhoto from "./TidyPhoto";
 import { addItem, describePhoto, neatenPhoto, updateItem, type FormState } from "./actions";
 import { CATEGORIES, FORMALITIES, NO_WARMTH, categoryLabel, type Category, type Item } from "@/lib/types";
 import { base64ToFile, rotateImage, shrinkImage } from "@/lib/client/shrinkImage";
@@ -38,6 +39,7 @@ export default function ItemForm({ item }: { item?: Item }) {
   const [cutoutStatus, setCutoutStatus] = useState<"idle" | "working" | "failed">("idle");
   const [fields, setFields] = useState<Fields>(item ? fieldsOf(item) : EMPTY);
   const [busy, setBusy] = useState<Busy>("idle");
+  const [tidying, setTidying] = useState(false);
   const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
 
   // The photo as it is stored now. Comparing against it tells whether a new one must be uploaded.
@@ -182,6 +184,9 @@ export default function ItemForm({ item }: { item?: Item }) {
   }
 
   const input = "mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2";
+  // Photos with their background are always JPEGs; a cutout needs a format with transparency.
+  const chosenPhoto = photos[chosen];
+  const isCutout = chosenPhoto !== undefined && chosenPhoto.type !== "image/jpeg";
   const working = busy !== "idle" || cutoutStatus === "working" || pending;
 
   return (
@@ -216,6 +221,22 @@ export default function ItemForm({ item }: { item?: Item }) {
               </button>
             )}
           </div>
+        )}
+        {isCutout && (
+          <button type="button" onClick={() => setTidying(true)} disabled={working}
+            className="rounded-xl px-3 py-2 text-sm font-medium ring-1 ring-stone-300 hover:bg-white disabled:opacity-50">
+            Tidy up leftovers
+          </button>
+        )}
+        {tidying && chosenPhoto && (
+          <TidyPhoto
+            photo={chosenPhoto}
+            onClose={() => setTidying(false)}
+            onDone={(tidied) => {
+              setPhotos((p) => ({ ...p, [chosen]: tidied }));
+              setTidying(false);
+            }}
+          />
         )}
         {item && <p className="text-center text-xs text-stone-500">Tap the photo to replace it.</p>}
 
