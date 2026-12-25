@@ -2,6 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { categoryLabel, type Item } from "@/lib/types";
 import { deleteItem } from "@/app/wardrobe/actions";
+import DeleteButton from "./DeleteButton";
+import { EditIcon, iconButton } from "./icons";
 
 export default function ItemCard({ item }: { item: Item }) {
   return (
@@ -17,12 +19,11 @@ export default function ItemCard({ item }: { item: Item }) {
         <p className="text-sm capitalize text-stone-500">
           {categoryLabel(item.category)} · {item.color} · {item.formality}
         </p>
-        <div className="mt-2 flex justify-between text-sm">
-          <Link href={`/wardrobe/${item.id}`} className="text-stone-600 hover:text-stone-900">Edit</Link>
-          <form action={deleteItem}>
-            <input type="hidden" name="id" value={item.id} />
-            <button className="text-stone-400 hover:text-red-700">Delete</button>
-          </form>
+        <div className="mt-3 flex gap-2">
+          <Link href={`/wardrobe/${item.id}`} aria-label={`Edit ${item.name}`} title="Edit" className={iconButton.edit}>
+            <EditIcon />
+          </Link>
+          <DeleteButton action={deleteItem} id={item.id} label={`Delete ${item.name}`} question={`Delete “${item.name}”? It also disappears from your outfits.`} />
         </div>
       </div>
     </div>

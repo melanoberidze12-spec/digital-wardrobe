@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import DeleteButton from "@/components/DeleteButton";
 import Link from "next/link";
 import { getFinds } from "@/lib/finds";
 import { getItems } from "@/lib/items";
@@ -55,10 +56,7 @@ export default async function ShopPage() {
                     <input type="hidden" name="id" value={item.id} />
                     <button className="rounded-xl bg-stone-900 px-4 py-2 font-medium text-white hover:bg-stone-700">I bought it</button>
                   </form>
-                  <form action={deleteFind}>
-                    <input type="hidden" name="id" value={item.id} />
-                    <button className="px-3 py-2 text-stone-500 hover:text-red-700">Remove</button>
-                  </form>
+                  <DeleteButton action={deleteFind} id={item.id} label={`Remove ${item.name}`} question={`Remove “${item.name}” from this list?`} />
                 </div>
               </li>
             ))}

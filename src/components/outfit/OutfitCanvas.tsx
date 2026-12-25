@@ -29,10 +29,12 @@ type OutfitCanvasProps = {
   onChange: (update: (pieceIds: string[]) => string[]) => void;
   /** A piece that stays in the outfit: it can't be swiped away or removed. */
   fixedId?: string;
+  /** Whether empty rows link to adding clothes. Off when the clothes belong to someone else. */
+  canAddClothes?: boolean;
 };
 
 /** Editable flat-lay of one outfit. The parent owns the outfit; this component only proposes changes. */
-export default function OutfitCanvas({ items, pieceIds, onChange, fixedId }: OutfitCanvasProps) {
+export default function OutfitCanvas({ items, pieceIds, onChange, fixedId, canAddClothes = true }: OutfitCanvasProps) {
   const itemsById = useMemo(() => new Map(items.map((item) => [item.id, item])), [items]);
   const owns = (categories: readonly Category[]) => items.some((item) => categories.includes(item.category));
   const ownsShoes = owns(["shoes"]);
@@ -116,7 +118,7 @@ export default function OutfitCanvas({ items, pieceIds, onChange, fixedId }: Out
           if (pieces.length === 0 && !expected) return null;
 
           const owned = items.filter((item) => item.category === category);
-          if (owned.length === 0) return <EmptyRow key={category} label={label} />;
+          if (owned.length === 0) return canAddClothes ? <EmptyRow key={category} label={label} /> : null;
 
           // One strip per piece, so an outfit with two tops shows both.
           const slots: (Item | null)[] = pieces.length > 0 ? pieces : [null];

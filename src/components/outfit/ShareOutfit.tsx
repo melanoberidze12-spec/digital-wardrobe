@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { drawOutfitPicture, loadPictureAssets, type PictureAssets } from "@/lib/client/outfitPicture";
 import type { Item } from "@/lib/types";
+import { ShareIcon, iconButton } from "../icons";
 
 const NAME_KEY = "share-name";
 const REDRAW_DELAY_MS = 250;
@@ -11,21 +12,22 @@ type ShareOutfitProps = {
   pieces: Item[];
   /** Name suggested for the picture until the user chooses another one. */
   firstName: string;
-  className?: string;
 };
 
 /** Button that turns an outfit into a picture to share or save. */
-export default function ShareOutfit({ pieces, firstName, className }: ShareOutfitProps) {
+export default function ShareOutfit({ pieces, firstName }: ShareOutfitProps) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className={className}>Share</button>
+      <button type="button" onClick={() => setOpen(true)} aria-label="Share outfit" title="Share" className={iconButton.share}>
+        <ShareIcon />
+      </button>
       {open && <ShareDialog pieces={pieces} firstName={firstName} onClose={() => setOpen(false)} />}
     </>
   );
 }
 
-function ShareDialog({ pieces, firstName, onClose }: Omit<ShareOutfitProps, "className"> & { onClose: () => void }) {
+function ShareDialog({ pieces, firstName, onClose }: ShareOutfitProps & { onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [name, setName] = useState(() => localStorage.getItem(NAME_KEY) ?? firstName);
   const [assets, setAssets] = useState<PictureAssets | null>(null);

@@ -7,7 +7,8 @@ import { getItems } from "@/lib/items";
 import { UUID_PATTERN } from "@/lib/outfit";
 import { getFirstName } from "@/lib/profile";
 import { getTrip } from "@/lib/trips";
-import DeleteTripButton from "./DeleteTripButton";
+import DeleteButton from "@/components/DeleteButton";
+import { deleteTrip } from "../actions";
 import TripBoard from "./TripBoard";
 
 // The title and the page both need the trip; cache() makes them share one query per request.
@@ -33,7 +34,7 @@ export default async function TripPage({ params }: PageProps<"/trips/[id]">) {
             {[trip.country !== trip.title && trip.country, formatRange(trip.startDate, trip.endDate)].filter(Boolean).join(" · ")}
           </p>
         </div>
-        <DeleteTripButton tripId={trip.id} />
+        <DeleteButton action={deleteTrip} id={trip.id} label="Delete trip" question="Delete this trip and all its outfits?" />
       </div>
       <TripBoard trip={trip} items={items} firstName={firstName} />
     </section>

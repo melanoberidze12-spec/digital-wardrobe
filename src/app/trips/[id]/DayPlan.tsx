@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import FlatLay from "@/components/outfit/FlatLay";
 import OutfitCanvas from "@/components/outfit/OutfitCanvas";
 import ShareOutfit from "@/components/outfit/ShareOutfit";
+import { EditIcon, iconButton } from "@/components/icons";
 import { formatDay } from "@/lib/dates";
 import { packFor } from "@/lib/packing";
 import type { TripDay } from "@/lib/trips";
@@ -103,10 +104,10 @@ export default function DayPlan({ tripId, day, items, pieces, pieceIds, firstNam
             </>
           ) : (
             <>
-              <button type="button" onClick={() => setEditing(true)} className="rounded-xl px-6 py-2.5 ring-1 ring-stone-300 hover:bg-white">
-                Edit
+              <button type="button" onClick={() => setEditing(true)} aria-label="Edit outfit" title="Edit" className={iconButton.edit}>
+                <EditIcon />
               </button>
-              <ShareOutfit pieces={pieces} firstName={firstName} className="rounded-xl px-6 py-2.5 ring-1 ring-stone-300 hover:bg-white" />
+              <ShareOutfit pieces={pieces} firstName={firstName} />
             </>
           )}
         </div>

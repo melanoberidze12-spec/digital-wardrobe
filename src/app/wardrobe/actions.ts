@@ -43,7 +43,7 @@ export async function updateItem(_prev: FormState, formData: FormData): Promise<
   if ("error" in values) return values;
 
   const id = String(formData.get("id"));
-  const { data: current } = await supabase.from("items").select("image_path").eq("id", id).maybeSingle();
+  const { data: current } = await supabase.from("items").select("image_path").eq("id", id).eq("user_id", auth.user.id).maybeSingle();
   if (!current) return { error: "This item no longer exists." };
 
   let newPath: string | null = null;
@@ -115,12 +115,13 @@ export async function neatenPhoto(formData: FormData): Promise<{ data: string; m
 export async function deleteItem(formData: FormData) {
   const id = String(formData.get("id"));
   const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) return;
 
-
-  const { data: item } = await supabase.from("items").select("image_path").eq("id", id).single();
-  if (!item) return;
-
-  await supabase.from("items").delete().eq("id", id);
-  await supabase.storage.from("wardrobe").remove([item.image_path]);
+  const { data: deleted, error } = await supabase
+    .from("items").delete().eq("id", id).eq("user_id", auth.user.id).select("image_path");
+  if (error) console.error("Delete failed:", error.code, error.message);
+  // The photo goes only once its item is really gone.
+  else await supabase.storage.from("wardrobe").remove(deleted.map((row) => row.image_path));
   revalidatePath("/wardrobe");
 }
