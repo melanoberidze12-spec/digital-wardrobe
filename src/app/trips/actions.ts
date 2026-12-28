@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { DATE_PATTERN, datesBetween } from "@/lib/dates";
 import { getItems } from "@/lib/items";
-import { MAX_PIECES, isPieceList } from "@/lib/outfit";
+import { MAX_PIECES, canMakeOutfit, isPieceList } from "@/lib/outfit";
 import { planTrip, type TripPlan } from "@/lib/planner";
 import { createClient } from "@/lib/supabase/server";
 import { MAX_TRIP_DAYS, type DayWeather } from "@/lib/types";
@@ -12,7 +12,10 @@ import { findPlace, getTripWeather, type Place } from "@/lib/weather";
 
 export type TripFormState = { error: string } | null;
 
-/** Checks the weather, plans an outfit for every day, saves the trip and opens it. */
+/**
+ * Checks the weather, plans an outfit for every day, saves the trip and opens it.
+ * The clothes come from the "items" fields; without any, the whole wardrobe is used.
+ */
 export async function createTrip(_prev: TripFormState, formData: FormData): Promise<TripFormState> {
   const text = (name: string) => String(formData.get(name) ?? "").trim();
   const city = text("city").slice(0, 100);
@@ -31,8 +34,11 @@ export async function createTrip(_prev: TripFormState, formData: FormData): Prom
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) return { error: "Please log in again." };
 
-  const items = await getItems();
-  if (items.length < 2) return { error: "Add at least a top and a bottom to your wardrobe first." };
+  const wardrobe = await getItems();
+  if (!canMakeOutfit(wardrobe)) return { error: "Add at least a top and a bottom, or a dress, to your wardrobe first." };
+  const pickedIds = new Set(formData.getAll("items").map(String));
+  const items = pickedIds.size > 0 ? wardrobe.filter((item) => pickedIds.has(item.id)) : wardrobe;
+  if (!canMakeOutfit(items)) return { error: "Pick at least a top and a bottom, or a dress, for this trip." };
 
   const forecast = await loadForecast(city, from, to);
   if ("error" in forecast) return forecast;
@@ -42,6 +48,7 @@ export async function createTrip(_prev: TripFormState, formData: FormData): Prom
   try {
     plan = await planTrip({
       items,
+      leftAtHome: wardrobe.filter((item) => !items.includes(item)),
       days: days.map((day) => ({ ...day, plan: text(`plan:${day.date}`).slice(0, 200) })),
       place: `${place.name}, ${place.country}`,
       kg,

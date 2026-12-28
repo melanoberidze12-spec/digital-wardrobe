@@ -20,7 +20,10 @@ export type TripPlan = {
 };
 
 type TripInput = {
+  /** The clothes to plan with. */
   items: Item[];
+  /** Owned but not picked for this trip. Never used in outfits, only to avoid suggesting to buy them. */
+  leftAtHome: Item[];
   /** `plan` is what the traveller wants to do that day; empty when not specified. */
   days: (DayWeather & { plan: string })[];
   place: string;
@@ -92,6 +95,9 @@ export async function planTrip(trip: TripInput): Promise<TripPlan> {
     "- Re-use pieces across days to pack less, but don't repeat the whole outfit of the day before.",
     "- Match colours and formality. Fit each outfit to that day's weather and activity.",
     "- If one missing piece would clearly complete more outfits, describe it in missingPiece; otherwise null.",
+    trip.leftAtHome.length > 0
+      ? `- The traveller also owns these but is leaving them at home. Don't use them, and don't suggest buying anything similar: ${trip.leftAtHome.map((i) => i.name).join(", ")}.`
+      : "",
     "- tips: up to 3 short packing tips for this weather.",
     `Wardrobe:\n${JSON.stringify(wardrobe)}`,
   ].filter(Boolean).join("\n");

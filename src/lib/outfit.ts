@@ -79,3 +79,9 @@ export function isPieceList(value: unknown): value is string[] {
     value.every((id) => typeof id === "string" && UUID_PATTERN.test(id))
   );
 }
+
+/** Whether at least one complete outfit can be made: a top and a bottom, or a dress. */
+export function canMakeOutfit(items: Item[]): boolean {
+  const has = (category: Category) => items.some((item) => item.category === category);
+  return has("dress") || (has("top") && has("bottom"));
+}

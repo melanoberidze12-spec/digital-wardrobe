@@ -2,21 +2,37 @@
 
 import { startTransition, useActionState, useState } from "react";
 import { DATE_PATTERN, datesBetween, formatShortDay } from "@/lib/dates";
-import { MAX_TRIP_DAYS } from "@/lib/types";
+import { canMakeOutfit } from "@/lib/outfit";
+import { MAX_TRIP_DAYS, type Item } from "@/lib/types";
 import { createTrip, type TripFormState } from "../actions";
+import ClothesPicker from "./ClothesPicker";
 
-/** Trip details plus an optional plan for each day, which appears once the dates are chosen. */
-export default function TripForm() {
+/**
+ * Trip details, the clothes to plan from, and an optional plan for each day, which appears once the
+ * dates are chosen.
+ */
+export default function TripForm({ items }: { items: Item[] }) {
   const [state, submit, pending] = useActionState<TripFormState, FormData>(createTrip, null);
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
+  const [headscarf, setHeadscarf] = useState(false);
+  // Empty means the whole wardrobe.
+  const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
+  const [picking, setPicking] = useState(false);
+  const pickedItems = items.filter((item) => picked.has(item.id));
+  const tooFewPicked = picked.size > 0 && !canMakeOutfit(pickedItems);
   const days = DATE_PATTERN.test(from) && DATE_PATTERN.test(to) ? datesBetween(from, to, MAX_TRIP_DAYS) : [];
 
   // Submitted by hand instead of through the form's action prop, because React clears the
   // fields after an action, and an error message shouldn't cost the user everything they typed.
   function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (tooFewPicked) {
+      setPicking(true); // the panel says what is missing
+      return;
+    }
     const formData = new FormData(e.currentTarget);
+    for (const { id } of pickedItems) formData.append("items", id);
     startTransition(() => submit(formData));
   }
 
@@ -38,6 +54,22 @@ export default function TripForm() {
             <input name="to" type="date" required min={from} value={to} onChange={(e) => setTo(e.target.value)} className={input} />
           </label>
         </div>
+
+        {items.length > 0 && (
+          <div>
+            <p>Clothes to plan from</p>
+            <button type="button" onClick={() => setPicking(true)} className={`${input} flex items-center justify-between gap-3 text-left`}>
+              <span>{picked.size === 0 ? `Whole wardrobe (${items.length})` : `${picked.size} picked ${picked.size === 1 ? "piece" : "pieces"}`}</span>
+              <span className="text-sm text-stone-500 underline underline-offset-4">{picked.size === 0 ? "Choose" : "Change"}</span>
+            </button>
+            {tooFewPicked && (
+              <p className="mt-1 text-sm text-red-700">Pick at least a top and a bottom, or a dress.</p>
+            )}
+            {picked.size > 0 && headscarf && !pickedItems.some((item) => item.category === "scarf") && (
+              <p className="mt-1 text-sm text-stone-600">You haven&apos;t picked a headscarf yet.</p>
+            )}
+          </div>
+        )}
 
         {days.length > 0 && (
           <div>
@@ -62,7 +94,7 @@ export default function TripForm() {
           <input name="kg" type="number" min="1" max="40" step="0.5" required defaultValue="7" className={input} />
         </label>
         <label className="flex items-center gap-2">
-          <input name="headscarf" type="checkbox" value="1" className="h-4 w-4 accent-stone-900" />
+          <input name="headscarf" type="checkbox" value="1" checked={headscarf} onChange={(e) => setHeadscarf(e.target.checked)} className="h-4 w-4 accent-stone-900" />
           Include a headscarf in every outfit
         </label>
       </fieldset>
@@ -75,6 +107,7 @@ export default function TripForm() {
         {pending ? "Checking the weather and planning…" : "Plan my outfits"}
       </button>
       {pending && <p role="status" className="mt-2 text-center text-sm text-stone-500">This can take up to half a minute.</p>}
+      {picking && <ClothesPicker items={items} picked={picked} onChange={setPicked} onClose={() => setPicking(false)} />}
     </form>
   );
 }
