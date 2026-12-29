@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { OUTFIT_ROWS } from "./rows";
+import { smallPhoto } from "@/lib/photos";
 import type { Category, Item } from "@/lib/types";
 
 type FlatLayProps = {
@@ -43,7 +44,7 @@ function Piece({ piece, className, alignClass = "object-center" }: { piece: Item
   return (
     <div className={className}>
       {piece.imageUrl && (
-        <Image src={piece.imageUrl} alt={piece.name} fill unoptimized className={`object-contain ${alignClass}`} />
+        <Image src={smallPhoto(piece.imageUrl)} alt={piece.name} fill unoptimized className={`object-contain ${alignClass}`} />
       )}
     </div>
   );

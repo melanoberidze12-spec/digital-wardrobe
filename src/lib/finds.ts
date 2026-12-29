@@ -8,8 +8,6 @@ export type Find = { item: Item; reason: string; outfits: FindOutfit[] };
 
 type FindRow = ItemRow & { reason: string; outfits: FindOutfit[] };
 
-const LINK_SECONDS = 60 * 60;
-
 /**
  * Finds kept for later, newest first. Returns null when they can't be loaded, because checking
  * a new piece must keep working without them.
@@ -25,13 +23,9 @@ export async function getFinds(): Promise<Find[] | null> {
     console.error("Loading shop finds failed:", error.code, error.message);
     return null;
   }
-  if (rows.length === 0) return [];
 
-  const { data: links } = await supabase.storage
-    .from("wardrobe")
-    .createSignedUrls(rows.map((row) => row.image_path), LINK_SECONDS);
-  return rows.map((row, i) => ({
-    item: toItem(row, links?.[i]?.signedUrl ?? ""),
+  return rows.map((row) => ({
+    item: toItem(row),
     reason: row.reason,
     outfits: row.outfits,
   }));

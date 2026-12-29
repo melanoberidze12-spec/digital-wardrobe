@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Image from "next/image";
+import { smallPhoto } from "@/lib/photos";
 import { formatShortDay } from "@/lib/dates";
 import { packFor } from "@/lib/packing";
 import type { Trip } from "@/lib/trips";
@@ -19,10 +20,7 @@ type TripBoardProps = {
  * All days of a trip with a shared packing list. The outfits of every day are held here, including
  * unsaved changes, so the total weight reacts to each swap and not only to confirmed outfits.
  */
-export default function TripBoard({ trip, items: loadedItems, firstName }: TripBoardProps) {
-  // Confirming a day refreshes the page data, and with it every signed photo link. Keeping the
-  // first set prevents all photos from being downloaded again.
-  const [items] = useState(loadedItems);
+export default function TripBoard({ trip, items, firstName }: TripBoardProps) {
   const itemsById = useMemo(() => new Map(items.map((item) => [item.id, item])), [items]);
 
   const [outfits, setOutfits] = useState<Record<string, string[]>>(() =>
@@ -69,7 +67,7 @@ export default function TripBoard({ trip, items: loadedItems, firstName }: TripB
             {packing.items.map((item) => (
               <li key={item.id} className="flex items-center gap-3">
                 <span className="relative h-12 w-10 shrink-0">
-                  {item.imageUrl && <Image src={item.imageUrl} alt="" fill unoptimized className="object-contain" />}
+                  {item.imageUrl && <Image src={smallPhoto(item.imageUrl)} alt="" fill unoptimized className="object-contain" />}
                 </span>
                 <span className="text-stone-700">{item.name}</span>
                 <span className="ml-auto text-sm text-stone-500">{item.weightKg} kg</span>

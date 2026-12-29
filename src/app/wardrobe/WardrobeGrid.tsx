@@ -8,6 +8,7 @@ import CategoryChips from "@/components/CategoryChips";
 import DeleteButton from "@/components/DeleteButton";
 import Sheet from "@/components/Sheet";
 import { EditIcon, iconButton } from "@/components/icons";
+import { smallPhoto } from "@/lib/photos";
 import { CATEGORIES, NO_WARMTH, categoryLabel, categoryPlural, type Category, type Item } from "@/lib/types";
 import { CURRENCY } from "@/lib/brand";
 import { deleteItem } from "./actions";
@@ -51,7 +52,7 @@ export default function WardrobeGrid({ items }: { items: Item[] }) {
               className="relative aspect-[3/4] transition-transform active:scale-[0.97] motion-reduce:transition-none"
             >
               {/* unoptimized: the link is temporary, so Next.js shouldn't try to cache-resize it. */}
-              {item.imageUrl && <Image src={item.imageUrl} alt="" fill unoptimized className="object-contain" />}
+              {item.imageUrl && <Image src={smallPhoto(item.imageUrl)} alt="" fill unoptimized className="object-contain" />}
             </button>
           ))}
         </div>

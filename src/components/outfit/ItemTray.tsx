@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { smallPhoto } from "@/lib/photos";
 import type { Item } from "@/lib/types";
 import Sheet from "../Sheet";
 
@@ -33,7 +34,7 @@ export default function ItemTray({ title, items, onPick, onClose }: ItemTrayProp
               aria-label={item.name}
               className="relative aspect-[3/4] transition-transform active:scale-95"
             >
-              {item.imageUrl && <Image src={item.imageUrl} alt="" fill unoptimized className="object-contain" />}
+              {item.imageUrl && <Image src={smallPhoto(item.imageUrl)} alt="" fill unoptimized className="object-contain" />}
             </button>
           ))}
         </div>

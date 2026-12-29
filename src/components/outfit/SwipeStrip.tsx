@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef } from "react";
 import Image from "next/image";
+import { smallPhoto } from "@/lib/photos";
 import type { Item } from "@/lib/types";
 
 // A swipe counts as finished once no scroll event has arrived for this long.
@@ -163,7 +164,7 @@ export default function SwipeStrip({
               {card ? (
                 card.imageUrl && (
                   <Image
-                    src={card.imageUrl}
+                    src={smallPhoto(card.imageUrl)}
                     alt={card.name}
                     fill
                     unoptimized

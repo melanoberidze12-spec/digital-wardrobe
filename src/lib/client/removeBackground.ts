@@ -27,7 +27,7 @@ let sessionPromise: Promise<InferenceSession> | null = null;
 function loadModel(): Promise<InferenceSession> {
   sessionPromise ??= (async () => {
     const ort = await import("onnxruntime-web/wasm");
-    // Multi-threading needs cross-origin isolation headers, which would block the signed photo URLs.
+    // Multi-threading needs cross-origin isolation headers, which this app doesn't send.
     ort.env.wasm.numThreads = 1;
     return ort.InferenceSession.create(MODEL_URL);
   })().catch((err) => {

@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { photoUrl } from "./photos";
 import type { Item } from "./types";
 
 export type ItemRow = {
@@ -17,11 +18,8 @@ type OwnedRow = ItemRow & { user_id: string; brand: string | null; price: number
 
 const COLUMNS = "id, name, category, color, warmth, formality, weight_kg, image_path, user_id, brand, price";
 
-// Photo links expire after an hour. Pages request new ones on every load.
-const LINK_SECONDS = 60 * 60;
-
-/** Converts a database row into an item. `imageUrl` is the signed link to its photo. */
-export function toItem(row: ItemRow, imageUrl: string): Item {
+/** Converts a database row into an item. */
+export function toItem(row: ItemRow): Item {
   return {
     id: row.id,
     name: row.name,
@@ -30,7 +28,7 @@ export function toItem(row: ItemRow, imageUrl: string): Item {
     warmth: row.warmth,
     formality: row.formality,
     weightKg: Number(row.weight_kg),
-    imageUrl,
+    imageUrl: photoUrl(row.image_path),
     brand: null,
     price: null,
   };
@@ -48,13 +46,9 @@ async function loadItems(owner: "me" | "everyone" | { userId: string }): Promise
   if (owner !== "everyone") query = query.eq("user_id", owner === "me" ? auth.claims.sub : owner.userId);
   const { data: rows, error } = await query.returns<OwnedRow[]>();
   if (error) throw new Error(error.message);
-  if (rows.length === 0) return [];
 
-  const { data: links } = await supabase.storage
-    .from("wardrobe")
-    .createSignedUrls(rows.map((r) => r.image_path), LINK_SECONDS);
-  return rows.map((row, i) => ({
-    ...toItem(row, links?.[i]?.signedUrl ?? ""),
+  return rows.map((row) => ({
+    ...toItem(row),
     brand: row.brand,
     price: row.price !== null && row.user_id === auth.claims.sub ? Number(row.price) : null,
   }));

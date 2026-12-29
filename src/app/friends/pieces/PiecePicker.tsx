@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import CategoryChips from "@/components/CategoryChips";
+import { smallPhoto } from "@/lib/photos";
 import type { Category, Item } from "@/lib/types";
 import { setPieceShared } from "../actions";
 
@@ -52,7 +53,7 @@ export default function PiecePicker({ items, hiddenIds }: { items: Item[]; hidde
             <button key={item.id} type="button" aria-pressed={visible} aria-label={`${item.name}: visible to friends`}
               disabled={savingIds.has(item.id)} onClick={() => toggle(item)} className="text-center text-xs">
               <span className={`relative block aspect-[3/4] transition ${visible ? "" : "opacity-30 grayscale"}`}>
-                {item.imageUrl && <Image src={item.imageUrl} alt="" fill unoptimized className="object-contain" />}
+                {item.imageUrl && <Image src={smallPhoto(item.imageUrl)} alt="" fill unoptimized className="object-contain" />}
               </span>
               <span className={`mt-1 inline-block rounded-full px-2.5 py-1 ${visible ? "text-stone-600" : "bg-stone-200 text-stone-600"}`}>
                 {visible ? "Visible" : "Hidden"}

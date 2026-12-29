@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { smallPhoto } from "@/lib/photos";
 import { formatRange } from "@/lib/dates";
 import { getItems } from "@/lib/items";
 import { getTrips } from "@/lib/trips";
@@ -42,7 +43,7 @@ export default async function TripsPage() {
                   <div className="flex gap-2">
                     {pieces.slice(0, PREVIEW_PIECES).map((piece) => (
                       <span key={piece.id} className="relative h-20 w-14">
-                        {piece.imageUrl && <Image src={piece.imageUrl} alt="" fill unoptimized className="object-contain" />}
+                        {piece.imageUrl && <Image src={smallPhoto(piece.imageUrl)} alt="" fill unoptimized className="object-contain" />}
                       </span>
                     ))}
                   </div>

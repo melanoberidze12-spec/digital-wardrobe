@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import DeleteButton from "@/components/DeleteButton";
 import Link from "next/link";
+import { smallPhoto } from "@/lib/photos";
 import { getFinds } from "@/lib/finds";
 import { getItems } from "@/lib/items";
 import { buyFind, deleteFind } from "./actions";
@@ -40,7 +41,7 @@ export default async function ShopPage() {
                 <details>
                   <summary className="flex cursor-pointer list-none items-center gap-4 [&::-webkit-details-marker]:hidden">
                     <span className="relative h-24 w-20 shrink-0">
-                      {item.imageUrl && <Image src={item.imageUrl} alt="" fill unoptimized className="object-contain" />}
+                      {item.imageUrl && <Image src={smallPhoto(item.imageUrl)} alt="" fill unoptimized className="object-contain" />}
                     </span>
                     <span>
                       <span className="block font-medium">{item.name}</span>

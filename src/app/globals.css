@@ -4,3 +4,15 @@
 @theme inline {
   --font-sans: var(--font-geist-sans);
 }
+/* Clothes swinging on their hook, on the loading screen. */
+.swing {
+  transform-origin: 0 0;
+  animation: swing 1.8s ease-in-out infinite alternate;
+}
+@keyframes swing {
+  from { transform: rotate(-9deg); }
+  to { transform: rotate(9deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .swing { animation: none; }
+}

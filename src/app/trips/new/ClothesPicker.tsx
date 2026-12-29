@@ -5,6 +5,7 @@ import Image from "next/image";
 import CategoryChips from "@/components/CategoryChips";
 import Sheet from "@/components/Sheet";
 import { CheckIcon } from "@/components/icons";
+import { smallPhoto } from "@/lib/photos";
 import { canMakeOutfit } from "@/lib/outfit";
 import { categoryPlural, type Category, type Item } from "@/lib/types";
 
@@ -58,7 +59,7 @@ export default function ClothesPicker({ items, picked, onChange, onClose }: Clot
                 className="relative aspect-[3/4]">
                 {/* Nothing is faded before the first pick, when the whole wardrobe still counts. */}
                 <span className={`absolute inset-0 transition-opacity ${isPicked || picked.size === 0 ? "" : "opacity-35"}`}>
-                  {item.imageUrl && <Image src={item.imageUrl} alt="" fill unoptimized className="object-contain" />}
+                  {item.imageUrl && <Image src={smallPhoto(item.imageUrl)} alt="" fill unoptimized className="object-contain" />}
                 </span>
                 {isPicked && (
                   <span className="absolute right-0 bottom-0 rounded-full bg-stone-900 p-1 text-white"><CheckIcon /></span>
