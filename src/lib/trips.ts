@@ -12,6 +12,17 @@ export type TripDay = DayWeather & {
   pieceIds: string[];
 };
 
+/** The answers of the trip form as they were given. Empty for trips planned before they were stored. */
+export type TripRequest = {
+  city?: string;
+  /** The user's own plan per date. Days they left empty are missing. */
+  plans?: Record<string, string>;
+  wishes?: string;
+  headscarf?: boolean;
+  /** The picked clothes. Empty means the whole wardrobe. */
+  itemIds?: string[];
+};
+
 export type Trip = {
   id: string;
   title: string;
@@ -21,6 +32,7 @@ export type Trip = {
   limitKg: number;
   tips: string[];
   missingPiece: MissingPiece | null;
+  request: TripRequest;
   days: TripDay[];
 };
 
@@ -33,6 +45,7 @@ type TripRow = {
   limit_kg: number;
   tips: string[];
   missing_piece: MissingPiece | null;
+  request: TripRequest;
   trip_days: {
     id: string;
     date: string;
@@ -48,7 +61,7 @@ type TripRow = {
 };
 
 const COLUMNS = `
-  id, title, country, start_date, end_date, limit_kg, tips, missing_piece,
+  id, title, country, start_date, end_date, limit_kg, tips, missing_piece, request,
   trip_days (
     id, date, min_temp, max_temp, rain_chance, estimated, activity, confirmed,
     outfits ( title, note, outfit_items ( item_id, position ) )
@@ -65,6 +78,7 @@ function toTrip(row: TripRow): Trip {
     limitKg: Number(row.limit_kg),
     tips: row.tips,
     missingPiece: row.missing_piece,
+    request: row.request,
     days: row.trip_days
       .toSorted((a, b) => a.date.localeCompare(b.date))
       .map((day) => ({

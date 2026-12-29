@@ -34,6 +34,9 @@ export type Item = {
   formality: Formality;
   weightKg: number;      
   imageUrl: string;      
+  brand: string | null;
+  /** What the owner paid. Always null for clothes of friends. */
+  price: number | null;
 };
 
 export type DayWeather = {

@@ -32,6 +32,15 @@ export function readItemValues(formData: FormData): ItemValues | { error: string
   return { name, category, color, formality, warmth, weight_kg: weightKg };
 }
 
+/** Reads the optional brand and price. Empty fields become null. */
+export function readPurchase(formData: FormData): { brand: string | null; price: number | null } | { error: string } {
+  const brand = String(formData.get("brand") ?? "").trim().slice(0, 60) || null;
+  const priceText = String(formData.get("price") ?? "").trim();
+  const price = priceText ? Math.round(Number(priceText) * 100) / 100 : null;
+  if (price !== null && !(price >= 0 && price < 1_000_000)) return { error: "Check the price. Use numbers only, like 29.95." };
+  return { brand, price };
+}
+
 /** Whether a form value is a photo of a supported type and size. */
 export function isPhoto(photo: FormDataEntryValue | null): photo is File {
   return photo instanceof File && photo.size > 0 && photo.size <= MAX_BYTES && photo.type in IMAGE_TYPES;

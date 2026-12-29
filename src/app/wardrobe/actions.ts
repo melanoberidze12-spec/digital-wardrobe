@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { CATEGORIES, type Category } from "@/lib/types";
-import { isPhoto, readItemValues, uploadPhoto } from "@/lib/itemInput";
+import { isPhoto, readItemValues, readPurchase, uploadPhoto } from "@/lib/itemInput";
 import { describeClothing, makeNeatPhoto, type ItemGuess } from "@/lib/gemini";
 import { returnPicture, takePicture, type PictureLimit } from "@/lib/pictureLimit";
 
@@ -16,8 +16,11 @@ export async function addItem(_prev: FormState, formData: FormData): Promise<For
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) return { error: "Please log in again." };
 
-  const values = readItemValues(formData);
-  if ("error" in values) return values;
+  const details = readItemValues(formData);
+  if ("error" in details) return details;
+  const purchase = readPurchase(formData);
+  if ("error" in purchase) return purchase;
+  const values = { ...details, ...purchase };
   const upload = await uploadPhoto(supabase, auth.user.id, formData.get("photo"));
   if ("error" in upload) return upload;
 
@@ -40,8 +43,11 @@ export async function updateItem(_prev: FormState, formData: FormData): Promise<
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) return { error: "Please log in again." };
 
-  const values = readItemValues(formData);
-  if ("error" in values) return values;
+  const details = readItemValues(formData);
+  if ("error" in details) return details;
+  const purchase = readPurchase(formData);
+  if ("error" in purchase) return purchase;
+  const values = { ...details, ...purchase };
 
   const id = String(formData.get("id"));
   const { data: current } = await supabase.from("items").select("image_path").eq("id", id).eq("user_id", auth.user.id).maybeSingle();
@@ -94,7 +100,15 @@ export async function describePhoto(formData: FormData): Promise<ItemGuess | { e
 
 type NeatResult = { data: string; mimeType: string } | { error: string } | { limit: PictureLimit };
 
-/** Has the AI redraw a photo, as long as the user has pictures left. Every call that reaches the AI costs money. */
+const toBase64 = async (file: File) => ({
+  data: Buffer.from(await file.arrayBuffer()).toString("base64"),
+  mimeType: file.type,
+});
+
+/**
+ * Has the AI redraw a photo, as long as the user has pictures left. Every call that reaches the AI costs money.
+ * The optional "change" says what should be different; with a "previous" result only that is changed in it.
+ */
 export async function neatenPhoto(formData: FormData): Promise<NeatResult> {
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getUser();
@@ -106,6 +120,9 @@ export async function neatenPhoto(formData: FormData): Promise<NeatResult> {
   }
   const category = String(formData.get("category"));
   if (!(CATEGORIES as readonly string[]).includes(category)) return { error: "Pick a category first." };
+  const change = String(formData.get("change") ?? "").trim().slice(0, 200);
+  const previous = formData.get("previous");
+  if (previous !== null && !isPhoto(previous)) return { error: "The AI photo can't be changed. Try making a new one." };
 
   // Counted before the paid call, so that several requests at once can't exceed the limit.
   let pictureId: string | undefined;
@@ -113,8 +130,10 @@ export async function neatenPhoto(formData: FormData): Promise<NeatResult> {
     const taken = await takePicture();
     if ("limit" in taken) return taken;
     pictureId = taken.id;
-    const data = Buffer.from(await photo.arrayBuffer()).toString("base64");
-    return await makeNeatPhoto({ data, mimeType: photo.type }, category as Category);
+    return await makeNeatPhoto(await toBase64(photo), category as Category, {
+      change,
+      previous: previous ? await toBase64(previous) : undefined,
+    });
   } catch (err) {
     console.error("Make it neat failed:", err);
     if (pictureId) await returnPicture(pictureId);

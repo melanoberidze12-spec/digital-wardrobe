@@ -26,6 +26,8 @@ type TripInput = {
   leftAtHome: Item[];
   /** `plan` is what the traveller wants to do that day; empty when not specified. */
   days: (DayWeather & { plan: string })[];
+  /** Days of the same trip whose outfit is final, with the names of its pieces. */
+  settledDays: { date: string; pieces: string[] }[];
   place: string;
   kg: number;
   plans: string;
@@ -81,8 +83,11 @@ export async function planTrip(trip: TripInput): Promise<TripPlan> {
   );
 
   const prompt = [
-    `Plan one travel outfit for every day of a trip to ${trip.place} (${trip.days.length} days).`,
+    `Plan one travel outfit for each of the ${trip.days.length} days below, for a trip to ${trip.place}.`,
     `Days:\n${days.join("\n")}`,
+    trip.settledDays.length > 0
+      ? `These days are already decided. Don't return them, but re-use their pieces where it makes sense:\n${trip.settledDays.map((d) => `${d.date}: ${d.pieces.join(", ")}`).join("\n")}`
+      : "",
     `Wishes for the whole trip: ${trip.plans || "not specified"}.`,
     `Luggage limit: ${trip.kg} kg for clothes.`,
     trip.headscarf ? "The traveller wears a headscarf: every outfit must include one item from the 'scarf' category, if any exist." : "",

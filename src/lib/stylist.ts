@@ -104,6 +104,7 @@ function completeOutfits(proposed: NonNullable<RawCheck["outfits"]>, category: C
   // Only the category matters to the outfit rules, so any item can stand in for the new piece.
   const find: Item = {
     id: FIND_ID, name: "", category, color: "", warmth: 1, formality: "casual", weightKg: 0, imageUrl: "",
+    brand: null, price: null,
   };
   const itemsById = new Map([...items, find].map((item) => [item.id, item]));
   const seen = new Set<string>();

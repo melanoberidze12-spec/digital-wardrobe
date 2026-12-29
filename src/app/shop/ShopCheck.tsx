@@ -245,5 +245,5 @@ function detailsForm({ weight_kg, warmth, ...text }: Details): FormData {
 
 /** Gives the piece the shape of a wardrobe item, so it can be drawn in an outfit. */
 function toPreviewItem({ weight_kg, ...details }: Details, imageUrl: string): Item {
-  return { ...details, id: "find", weightKg: weight_kg, imageUrl };
+  return { ...details, id: "find", weightKg: weight_kg, imageUrl, brand: null, price: null };
 }

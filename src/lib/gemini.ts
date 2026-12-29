@@ -119,26 +119,45 @@ const NEAT_SUBJECT: Record<Category, string> = {
   accessory: "The photo shows a fashion accessory.",
 };
 
+type Photo = { data: string; mimeType: string };
+
+type NeatOptions = {
+  /** What the user wants to be different, in their own words, e.g. "The necklace is gold, not silver". */
+  change?: string;
+  /** An earlier result to correct. Only used with `change`; without it the photo is redrawn from scratch. */
+  previous?: Photo;
+};
+
 /**
  * Redraws a garment photo as a smooth, front-facing cutout on a transparent background.
  * The category comes from the user, because the model redraws whatever it believes it sees.
+ * With `change` and `previous` it edits that earlier result, so that everything else stays as it was.
  * Every call is billed. Returns base64 PNG data.
  */
-export async function makeNeatPhoto(photo: { data: string; mimeType: string }, category: Category) {
+export async function makeNeatPhoto(photo: Photo, category: Category, { change, previous }: NeatOptions = {}) {
+  const correcting = change && previous;
+  // Naming any background colour here leaves coloured fringes along the edges.
+  const redraw =
+    `${NEAT_SUBJECT[category]} ` +
+    "Isolate this SAME item as a centered standalone cutout on a transparent background: " +
+    "front view, neatly smoothed with no wrinkles, soft even light. " +
+    "Remove the hanger, any person, and all shadows. " +
+    "Keep the exact colour, fabric, pattern, length and every detail. " +
+    "Crisp silhouette edges, no outline, no glow, no text." +
+    (change ? ` The owner of the item says: "${change}". Where this differs from what you see or from the above, the owner is right.` : "");
+  const correct =
+    "The first image is a cutout of a fashion item, the second is the original photo of the same item. " +
+    `Edit the first image. The owner of the item asks for this change: "${change}". ` +
+    "Change only that. Keep the shape, size, position, material, pattern and every other detail of the first image exactly as they are. " +
+    "Use the second image only to check what the real item looks like; if it seems to contradict the owner, the owner is right. " +
+    "Keep the transparent background and crisp silhouette edges, no outline, no glow, no text.";
+
   const response = await imageAi.models.generateContent({
     model: IMAGE_MODEL,
     contents: [
+      ...(correcting ? [{ inlineData: previous }] : []),
       { inlineData: photo },
-      {
-        // Naming any background colour here leaves coloured fringes along the edges.
-        text:
-          `${NEAT_SUBJECT[category]} ` +
-          "Isolate this SAME item as a centered standalone cutout on a transparent background: " +
-          "front view, neatly smoothed with no wrinkles, soft even light. " +
-          "Remove the hanger, any person, and all shadows. " +
-          "Keep the exact colour, fabric, pattern, length and every detail. " +
-          "Crisp silhouette edges, no outline, no glow, no text.",
-      },
+      { text: correcting ? correct : redraw },
     ],
     config: {
       responseModalities: [Modality.IMAGE],

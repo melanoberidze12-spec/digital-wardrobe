@@ -126,7 +126,8 @@ export default function OutfitCanvas({ items, pieceIds, onChange, fixedId, canAd
             <SwipeStrip
               key={`${category}-${i}`}
               label={label}
-              rowClass={rowClass}
+              // An accessory without a neighbour takes the whole line, so it isn't stuck on the left.
+              rowClass={category === "accessory" && slots.length % 2 === 1 && i === slots.length - 1 ? `col-span-2 ${rowClass}` : rowClass}
               alignClass={alignClass}
               items={
                 piece && isFixed(piece)

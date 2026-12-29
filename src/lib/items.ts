@@ -12,7 +12,10 @@ export type ItemRow = {
   image_path: string;
 };
 
-const COLUMNS = "id, name, category, color, warmth, formality, weight_kg, image_path";
+/** What only wardrobe items have; pieces seen in a shop lack these. */
+type OwnedRow = ItemRow & { user_id: string; brand: string | null; price: number | null };
+
+const COLUMNS = "id, name, category, color, warmth, formality, weight_kg, image_path, user_id, brand, price";
 
 // Photo links expire after an hour. Pages request new ones on every load.
 const LINK_SECONDS = 60 * 60;
@@ -28,6 +31,8 @@ export function toItem(row: ItemRow, imageUrl: string): Item {
     formality: row.formality,
     weightKg: Number(row.weight_kg),
     imageUrl,
+    brand: null,
+    price: null,
   };
 }
 
@@ -41,14 +46,18 @@ async function loadItems(owner: "me" | "everyone" | { userId: string }): Promise
   let query = supabase.from("items").select(COLUMNS).order("created_at", { ascending: true });
   // The database also returns clothes shared by friends, so the owner is always filtered here.
   if (owner !== "everyone") query = query.eq("user_id", owner === "me" ? auth.claims.sub : owner.userId);
-  const { data: rows, error } = await query.returns<ItemRow[]>();
+  const { data: rows, error } = await query.returns<OwnedRow[]>();
   if (error) throw new Error(error.message);
   if (rows.length === 0) return [];
 
   const { data: links } = await supabase.storage
     .from("wardrobe")
     .createSignedUrls(rows.map((r) => r.image_path), LINK_SECONDS);
-  return rows.map((row, i) => toItem(row, links?.[i]?.signedUrl ?? ""));
+  return rows.map((row, i) => ({
+    ...toItem(row, links?.[i]?.signedUrl ?? ""),
+    brand: row.brand,
+    price: row.price !== null && row.user_id === auth.claims.sub ? Number(row.price) : null,
+  }));
 }
 
 /** The user's whole wardrobe, oldest first. Empty when nobody is logged in. */

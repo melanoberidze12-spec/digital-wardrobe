@@ -8,6 +8,7 @@ import { UUID_PATTERN } from "@/lib/outfit";
 import { getFirstName } from "@/lib/profile";
 import { getTrip } from "@/lib/trips";
 import DeleteButton from "@/components/DeleteButton";
+import { EditIcon, iconButton } from "@/components/icons";
 import { deleteTrip } from "../actions";
 import TripBoard from "./TripBoard";
 
@@ -34,7 +35,10 @@ export default async function TripPage({ params }: PageProps<"/trips/[id]">) {
             {[trip.country !== trip.title && trip.country, formatRange(trip.startDate, trip.endDate)].filter(Boolean).join(" · ")}
           </p>
         </div>
-        <DeleteButton action={deleteTrip} id={trip.id} label="Delete trip" question="Delete this trip?" detail="All its outfits are deleted too." />
+        <div className="flex shrink-0">
+          <Link href={`/trips/${trip.id}/edit`} aria-label="Change trip details" title="Change trip details" className={iconButton}><EditIcon /></Link>
+          <DeleteButton action={deleteTrip} id={trip.id} label="Delete trip" question="Delete this trip?" detail="All its outfits are deleted too." />
+        </div>
       </div>
       <TripBoard trip={trip} items={items} firstName={firstName} />
     </section>

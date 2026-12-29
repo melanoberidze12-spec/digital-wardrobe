@@ -5,13 +5,14 @@ import PhotoPicker from "@/components/PhotoPicker";
 import PictureLimitDialog from "./PictureLimitDialog";
 import TidyPhoto from "./TidyPhoto";
 import { addItem, describePhoto, neatenPhoto, updateItem, type FormState } from "./actions";
+import { CURRENCY } from "@/lib/brand";
 import type { PictureLimit } from "@/lib/pictureLimit";
 import { CATEGORIES, FORMALITIES, NO_WARMTH, categoryLabel, type Category, type Item } from "@/lib/types";
 import { base64ToFile, rotateImage, shrinkImage } from "@/lib/client/shrinkImage";
 import { removeBackground, trimTransparentEdges } from "@/lib/client/removeBackground";
 
 // The form fields, kept in React state so the AI can fill them in and you can still edit them.
-const EMPTY = { name: "", category: "top", color: "", formality: "casual", warmth: "2", weightKg: "0.3" };
+const EMPTY = { name: "", category: "top", color: "", formality: "casual", warmth: "2", weightKg: "0.3", brand: "", price: "" };
 type Fields = typeof EMPTY;
 type Busy = "idle" | "reading" | "neatening" | "rotating";
 
@@ -23,6 +24,8 @@ function fieldsOf(item: Item): Fields {
     formality: item.formality,
     warmth: String(item.warmth),
     weightKg: String(item.weightKg),
+    brand: item.brand ?? "",
+    price: item.price === null ? "" : String(item.price),
   };
 }
 
@@ -50,6 +53,8 @@ export default function ItemForm({ item, picturesLeft }: ItemFormProps) {
   const [busy, setBusy] = useState<Busy>("idle");
   const [tidying, setTidying] = useState(false);
   const [left, setLeft] = useState(picturesLeft);
+  // What the AI photo should do differently, in the user's own words.
+  const [change, setChange] = useState("");
   const [limit, setLimit] = useState<PictureLimit | null>(null);
   const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
 
@@ -125,6 +130,7 @@ export default function ItemForm({ item, picturesLeft }: ItemFormProps) {
 
     const small = await shrinkImage(file);
     setPhotos({ original: small });
+    setChange("");
     setChosen("original");
     void cutOut(small); // runs on this device, alongside the request below
     if (item) {
@@ -142,14 +148,15 @@ export default function ItemForm({ item, picturesLeft }: ItemFormProps) {
       setMessage({ kind: "error", text: result.error });
       return;
     }
-    setFields({
+    setFields((f) => ({
+      ...f,
       name: result.name,
       category: result.category,
       color: result.color,
       formality: result.formality,
       warmth: String(result.warmth),
       weightKg: String(result.weightKg),
-    });
+    }));
     setMessage({ kind: "ok", text: "✨ Filled in by AI. Check it and change anything that's wrong." });
   }
 
@@ -179,6 +186,11 @@ export default function ItemForm({ item, picturesLeft }: ItemFormProps) {
     const body = new FormData();
     body.append("photo", photos.original);
     body.append("category", fields.category);
+    const wanted = change.trim();
+    if (wanted) {
+      body.append("change", wanted);
+      if (photos.neat) body.append("previous", photos.neat);
+    }
     try {
       const result = await neatenPhoto(body);
       if ("limit" in result) {
@@ -194,6 +206,7 @@ export default function ItemForm({ item, picturesLeft }: ItemFormProps) {
       const neat = await trimTransparentEdges(base64ToFile(result.data, result.mimeType));
       setPhotos((p) => ({ ...p, neat }));
       setChosen("neat");
+      setChange(""); // it's done, and must not be applied to the next picture again
       setMessage({ kind: "ok", text: "✨ Neat version ready. Tap the photo you want, then Save." });
     } catch (err) {
       console.error("Neat photo could not be used:", err);
@@ -287,9 +300,20 @@ export default function ItemForm({ item, picturesLeft }: ItemFormProps) {
           </p>
         )}
         {photos.original && (
+          <label className="text-sm">
+            {photos.neat ? "What should the AI change?" : "Anything the AI should know?"} <span className="text-stone-500">(optional)</span>
+            {/* 16 px text, because iPhones zoom into fields with smaller text. */}
+            <textarea rows={2} maxLength={200} value={change} onChange={(e) => setChange(e.target.value)} disabled={working}
+              placeholder="The necklace is gold, not silver" className={`${input} resize-none text-base disabled:opacity-50`} />
+            {photos.neat && (
+              <span className="text-xs text-stone-500">Only this will change. Leave it empty for a completely new try.</span>
+            )}
+          </label>
+        )}
+        {photos.original && (
           <button type="button" onClick={onMakeNeat} disabled={working}
             className="rounded-xl px-4 py-2 text-sm font-medium ring-1 ring-stone-300 hover:bg-white disabled:opacity-50">
-            {busy === "neatening" ? "✨ Making it neat… (10–20 s)" : photos.neat ? "✨ Redo the AI photo" : "✨ Make it neat with AI (optional)"}
+            {busy === "neatening" ? "✨ Making it neat… (10–20 s)" : photos.neat ? (change.trim() ? "✨ Change the AI photo" : "✨ Redo the AI photo") : "✨ Make it neat with AI (optional)"}
           </button>
         )}
         {photos.original && typeof left === "number" && (
@@ -348,6 +372,16 @@ export default function ItemForm({ item, picturesLeft }: ItemFormProps) {
             <label>
               Weight (kg)
               <input name="weightKg" type="number" step="0.05" min="0.05" max="5" value={fields.weightKg} onChange={set("weightKg")} className={input} />
+            </label>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <label>
+              Brand <span className="text-stone-500">(optional)</span>
+              <input name="brand" maxLength={60} value={fields.brand} onChange={set("brand")} className={input} />
+            </label>
+            <label>
+              Price in {CURRENCY} <span className="text-stone-500">(optional)</span>
+              <input name="price" type="number" inputMode="decimal" step="0.01" min="0" max="999999" value={fields.price} onChange={set("price")} className={input} />
             </label>
           </div>
         </fieldset>

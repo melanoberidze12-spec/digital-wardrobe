@@ -9,6 +9,7 @@ import DeleteButton from "@/components/DeleteButton";
 import Sheet from "@/components/Sheet";
 import { EditIcon, iconButton } from "@/components/icons";
 import { CATEGORIES, NO_WARMTH, categoryLabel, categoryPlural, type Category, type Item } from "@/lib/types";
+import { CURRENCY } from "@/lib/brand";
 import { deleteItem } from "./actions";
 
 const WARMTH_LABEL = { 1: "Light", 2: "Medium", 3: "Warm" } as const;
@@ -73,6 +74,8 @@ export default function WardrobeGrid({ items }: { items: Item[] }) {
           </div>
           <dl className="mx-auto mt-6 grid max-w-sm grid-cols-[auto_1fr] gap-x-6 gap-y-2">
             <Detail label="Category" value={categoryLabel(open.category)} />
+            {open.brand && <Detail label="Brand" value={open.brand} />}
+            {open.price !== null && <Detail label="Price" value={`${CURRENCY}${open.price.toFixed(2).replace(/\.00$/, "")}`} />}
             <Detail label="Colour" value={open.color} />
             <Detail label="Style" value={open.formality} />
             {!NO_WARMTH.includes(open.category) && <Detail label="Warmth" value={WARMTH_LABEL[open.warmth]} />}

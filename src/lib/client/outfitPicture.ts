@@ -22,7 +22,7 @@ const GAP = 24;
 
 // What is worn on the body goes in the middle, head to toe. The rest lies next to it.
 const BODY: Category[] = ["scarf", "dress", "top", "bottom", "shoes"];
-const BESIDE: Category[] = ["outerwear", "bag", "accessory"];
+const BESIDE: Category[] = ["accessory", "outerwear", "bag"];
 
 export type PicturePiece = { category: Category; image: ImageBitmap };
 export type PictureAssets = { pieces: PicturePiece[]; logo: ImageBitmap };
